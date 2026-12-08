@@ -243,6 +243,17 @@
             <div class="veiculo-info">
               <h3>Van Executiva Renault Master</h3>
               <p>Van prata de 15 lugares</p>
+              <button
+                type="button"
+                class="botao botao-amarelo veiculo-botao"
+                data-veiculo="van-15-prata"
+                aria-label="Ver detalhes e fotos: van Renault Master prata, 15 lugares"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true"
+                  >photo_library</span
+                >
+                Ver detalhes
+              </button>
             </div>
           </article>
 
@@ -256,6 +267,17 @@
             <div class="veiculo-info">
               <h3>Van Executiva Renault Master</h3>
               <p>Van branca de 15 lugares</p>
+              <button
+                type="button"
+                class="botao botao-amarelo veiculo-botao"
+                data-veiculo="van-15-branca"
+                aria-label="Ver detalhes e fotos: van Renault Master branca, 15 lugares"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true"
+                  >photo_library</span
+                >
+                Ver detalhes
+              </button>
             </div>
           </article>
 
@@ -269,6 +291,17 @@
             <div class="veiculo-info">
               <h3>Van Executiva Mercedes Sprinter</h3>
               <p>Van prata de 20 lugares</p>
+              <button
+                type="button"
+                class="botao botao-amarelo veiculo-botao"
+                data-veiculo="van-20-prata"
+                aria-label="Ver detalhes e fotos: van Mercedes Sprinter prata, 20 lugares"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true"
+                  >photo_library</span
+                >
+                Ver detalhes
+              </button>
             </div>
           </article>
 
@@ -282,6 +315,17 @@
             <div class="veiculo-info">
               <h3>Van Executiva Mercedes Sprinter</h3>
               <p>Van branca de 20 lugares</p>
+              <button
+                type="button"
+                class="botao botao-amarelo veiculo-botao"
+                data-veiculo="van-20-branca"
+                aria-label="Ver detalhes e fotos: van Mercedes Sprinter branca, 20 lugares"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true"
+                  >photo_library</span
+                >
+                Ver detalhes
+              </button>
             </div>
           </article>
 
@@ -295,6 +339,17 @@
             <div class="veiculo-info">
               <h3>Ônibus</h3>
               <p>Mais espaço e conforto para grandes grupos. 50 lugares.</p>
+              <button
+                type="button"
+                class="botao botao-amarelo veiculo-botao"
+                data-veiculo="onibus"
+                aria-label="Ver detalhes e fotos: ônibus prata, 50 lugares"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true"
+                  >photo_library</span
+                >
+                Ver detalhes
+              </button>
             </div>
           </article>
         </div>
@@ -529,6 +584,98 @@
         <use href="#icone-whatsapp"></use>
       </svg>
     </a>
+
+    <!-- ========== DETALHES DO VEÍCULO (janela) ========== -->
+    <!-- Uma única janela serve para todos os veículos: o main.js preenche com os dados de cada um -->
+    <dialog class="modal" id="modal-veiculo" aria-labelledby="modal-titulo">
+      <div class="modal-conteudo">
+        <button
+          type="button"
+          class="modal-fechar"
+          id="modal-fechar"
+          aria-label="Fechar detalhes do veículo"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+
+        <div class="modal-corpo">
+          <div class="galeria">
+            <div class="galeria-palco" id="galeria-palco">
+              <img
+                id="galeria-imagem"
+                src=""
+                alt=""
+                decoding="async"
+                draggable="false"
+              />
+              <button
+                type="button"
+                class="galeria-botao galeria-anterior"
+                id="galeria-anterior"
+                aria-label="Foto anterior"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true"
+                  >chevron_left</span
+                >
+              </button>
+              <button
+                type="button"
+                class="galeria-botao galeria-proxima"
+                id="galeria-proxima"
+                aria-label="Próxima foto"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true"
+                  >chevron_right</span
+                >
+              </button>
+              <p
+                class="galeria-contador"
+                id="galeria-contador"
+                aria-live="polite"
+              ></p>
+            </div>
+            <div class="galeria-miniaturas" id="galeria-miniaturas"></div>
+          </div>
+
+          <div class="modal-info">
+            <h2 id="modal-titulo"></h2>
+            <ul class="modal-dados" id="modal-dados"></ul>
+            <p class="modal-descricao" id="modal-descricao"></p>
+
+            <div class="modal-bloco" id="modal-bloco-comodidades" hidden>
+              <h3>Comodidades</h3>
+              <ul class="modal-comodidades" id="modal-comodidades"></ul>
+            </div>
+
+            <p class="modal-aviso" id="modal-aviso" hidden>
+              Fotos ilustrativas. Peça fotos atuais do veículo pelo WhatsApp.
+            </p>
+
+            <div class="modal-acoes">
+              <a
+                href="#"
+                class="botao botao-amarelo botao-grande"
+                id="modal-whatsapp"
+                target="_blank"
+                rel="noopener"
+              >
+                <svg class="icone" aria-hidden="true">
+                  <use href="#icone-whatsapp"></use>
+                </svg>
+                Pedir orçamento deste veículo
+              </a>
+              <button
+                type="button"
+                class="botao botao-contorno"
+                id="modal-voltar"
+              >
+                Voltar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
 
     <script src="js/main.js"></script>
   </body>

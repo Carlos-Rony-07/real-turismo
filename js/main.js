@@ -248,3 +248,400 @@ formulario.addEventListener("submit", (evento) => {
     statusForm.textContent = "";
   }, 8000);
 });
+
+/* =========================================================
+   MODAL DE DETALHES DO VEÍCULO
+   ========================================================= */
+
+/* ===== DADOS DOS VEÍCULOS =====
+   COMO ATUALIZAR:
+   - Fotos: troque o "src" de cada foto pelas fotos reais (pasta img/).
+     Quando TODAS as fotos do veículo forem reais, mude fotosReais para true
+     (isso esconde o aviso "Fotos ilustrativas").
+   - Comodidades: preencha SÓ depois de confirmar com o responsável.
+     Exemplo: comodidades: ["Ar-condicionado", "Espaço para bagagem"],
+     Enquanto a lista estiver vazia, a seção "Comodidades" não aparece. */
+const veiculos = {
+  "van-15-prata": {
+    nome: "Van Executiva Renault Master",
+    tipo: "Van executiva",
+    cor: "Prata",
+    lugares: 15,
+    descricao:
+      "Van executiva Renault Master prata, com capacidade para 15 passageiros. Atende turismo, romarias e eventos.",
+    comodidades: [],
+    fotosReais: false,
+    fotos: [
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Renault Master prata",
+      },
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Renault Master prata",
+      },
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Renault Master prata",
+      },
+    ],
+  },
+
+  "van-15-branca": {
+    nome: "Van Executiva Renault Master",
+    tipo: "Van executiva",
+    cor: "Branca",
+    lugares: 15,
+    descricao:
+      "Van executiva Renault Master branca, com capacidade para 15 passageiros. Atende turismo, romarias e eventos.",
+    comodidades: [],
+    fotosReais: false,
+    fotos: [
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Renault Master branca",
+      },
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Renault Master branca",
+      },
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Renault Master branca",
+      },
+    ],
+  },
+
+  "van-20-prata": {
+    nome: "Van Executiva Mercedes Sprinter",
+    tipo: "Van executiva",
+    cor: "Prata",
+    lugares: 20,
+    descricao:
+      "Van executiva Mercedes-Benz Sprinter prata, com capacidade para 20 passageiros. Atende turismo, romarias e eventos.",
+    comodidades: [],
+    fotosReais: false,
+    fotos: [
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Mercedes-Benz Sprinter prata",
+      },
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Mercedes-Benz Sprinter prata",
+      },
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Mercedes-Benz Sprinter prata",
+      },
+    ],
+  },
+
+  "van-20-branca": {
+    nome: "Van Executiva Mercedes Sprinter",
+    tipo: "Van executiva",
+    cor: "Branca",
+    lugares: 20,
+    descricao:
+      "Van executiva Mercedes-Benz Sprinter branca, com capacidade para 20 passageiros. Atende turismo, romarias e eventos.",
+    comodidades: [],
+    fotosReais: false,
+    fotos: [
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Mercedes-Benz Sprinter branca",
+      },
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Mercedes-Benz Sprinter branca",
+      },
+      {
+        src: "img/van15-prata.png",
+        alt: "Van executiva Mercedes-Benz Sprinter branca",
+      },
+    ],
+  },
+
+  onibus: {
+    nome: "Ônibus",
+    tipo: "Ônibus",
+    cor: "Prata",
+    lugares: 50,
+    descricao:
+      "Ônibus prata com o logo da Real Turismo, com 50 lugares. Mais espaço e conforto para grandes grupos.",
+    comodidades: [],
+    fotosReais: false,
+    fotos: [
+      {
+        src: "img/onibus.png",
+        alt: "Ônibus prata com o logo e o nome Real Turismo",
+      },
+      {
+        src: "img/onibus.png",
+        alt: "Ônibus prata com o logo e o nome Real Turismo",
+      },
+      {
+        src: "img/onibus.png",
+        alt: "Ônibus prata com o logo e o nome Real Turismo",
+      },
+    ],
+  },
+};
+
+/* ===== ELEMENTOS DO MODAL ===== */
+const modal = document.querySelector("#modal-veiculo");
+const modalFechar = document.querySelector("#modal-fechar");
+const modalVoltar = document.querySelector("#modal-voltar");
+const modalTitulo = document.querySelector("#modal-titulo");
+const modalDados = document.querySelector("#modal-dados");
+const modalDescricao = document.querySelector("#modal-descricao");
+const modalBlocoComodidades = document.querySelector(
+  "#modal-bloco-comodidades",
+);
+const modalComodidades = document.querySelector("#modal-comodidades");
+const modalAviso = document.querySelector("#modal-aviso");
+const modalWhatsApp = document.querySelector("#modal-whatsapp");
+const galeriaPalco = document.querySelector("#galeria-palco");
+const galeriaImagem = document.querySelector("#galeria-imagem");
+const galeriaAnterior = document.querySelector("#galeria-anterior");
+const galeriaProxima = document.querySelector("#galeria-proxima");
+const galeriaContador = document.querySelector("#galeria-contador");
+const galeriaMiniaturas = document.querySelector("#galeria-miniaturas");
+
+/* ===== ESTADO DO MODAL ===== */
+let veiculoAtual = null;
+let fotoAtual = 0;
+let botaoQueAbriu = null;
+
+/* ===== GALERIA DE FOTOS ===== */
+const mostrarFoto = (indice) => {
+  const fotos = veiculoAtual.fotos;
+  let novoIndice = indice;
+
+  // Volta para o fim ou para o começo da lista
+  if (novoIndice < 0) {
+    novoIndice = fotos.length - 1;
+  } else if (novoIndice >= fotos.length) {
+    novoIndice = 0;
+  }
+
+  fotoAtual = novoIndice;
+
+  galeriaImagem.src = fotos[fotoAtual].src;
+  galeriaImagem.alt = fotos[fotoAtual].alt;
+  galeriaContador.textContent =
+    "Foto " + (fotoAtual + 1) + " de " + fotos.length;
+
+  // Reinicia o efeito de aparecer
+  galeriaImagem.classList.remove("trocou");
+  void galeriaImagem.offsetWidth;
+  galeriaImagem.classList.add("trocou");
+
+  // Marca a miniatura da foto atual
+  Array.from(galeriaMiniaturas.children).forEach((miniatura, posicao) => {
+    if (posicao === fotoAtual) {
+      miniatura.setAttribute("aria-current", "true");
+
+      // Centraliza a miniatura na faixa (só quando há rolagem)
+      galeriaMiniaturas.scrollLeft =
+        miniatura.offsetLeft -
+        (galeriaMiniaturas.clientWidth - miniatura.offsetWidth) / 2;
+    } else {
+      miniatura.removeAttribute("aria-current");
+    }
+  });
+};
+
+const fotoAnterior = () => {
+  mostrarFoto(fotoAtual - 1);
+};
+
+const fotoSeguinte = () => {
+  mostrarFoto(fotoAtual + 1);
+};
+
+const criarMiniaturas = () => {
+  galeriaMiniaturas.innerHTML = "";
+
+  const total = veiculoAtual.fotos.length;
+
+  veiculoAtual.fotos.forEach((foto, indice) => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "galeria-miniatura";
+    botao.setAttribute(
+      "aria-label",
+      "Ver foto " + (indice + 1) + " de " + total,
+    );
+
+    const imagem = document.createElement("img");
+    imagem.src = foto.src;
+    imagem.alt = "";
+    imagem.draggable = false;
+
+    botao.appendChild(imagem);
+
+    botao.addEventListener("click", () => {
+      mostrarFoto(indice);
+    });
+
+    galeriaMiniaturas.appendChild(botao);
+  });
+};
+
+/* ===== MENSAGEM DE WHATSAPP DO VEÍCULO ===== */
+const montarMensagemVeiculo = (veiculo) => {
+  const descricao =
+    veiculo.nome +
+    " " +
+    veiculo.cor.toLowerCase() +
+    " de " +
+    veiculo.lugares +
+    " lugares";
+
+  const texto =
+    "Olá! Vi no site o veículo: " +
+    descricao +
+    ". Gostaria de pedir um orçamento.";
+
+  const textoCodificado = encodeURIComponent(texto);
+
+  return "https://wa.me/" + numeroWhatsApp + "?text=" + textoCodificado;
+};
+
+/* ===== ABRIR E FECHAR ===== */
+const abrirModal = (chave, botao) => {
+  const veiculo = veiculos[chave];
+
+  if (!veiculo) {
+    return;
+  }
+
+  veiculoAtual = veiculo;
+  botaoQueAbriu = botao;
+
+  // Título, etiquetas e descrição
+  modalTitulo.textContent = veiculo.nome;
+  modalDescricao.textContent = veiculo.descricao;
+
+  modalDados.innerHTML = "";
+
+  [veiculo.tipo, veiculo.cor, veiculo.lugares + " lugares"].forEach((texto) => {
+    const item = document.createElement("li");
+    item.textContent = texto;
+    modalDados.appendChild(item);
+  });
+
+  // Comodidades: a seção só aparece se a lista tiver itens
+  modalComodidades.innerHTML = "";
+
+  if (veiculo.comodidades.length > 0) {
+    veiculo.comodidades.forEach((texto) => {
+      const item = document.createElement("li");
+      item.textContent = texto;
+      modalComodidades.appendChild(item);
+    });
+
+    modalBlocoComodidades.hidden = false;
+  } else {
+    modalBlocoComodidades.hidden = true;
+  }
+
+  // Aviso enquanto as fotos forem provisórias
+  if (veiculo.fotosReais === true) {
+    modalAviso.hidden = true;
+  } else {
+    modalAviso.hidden = false;
+  }
+
+  // Com uma foto só, não precisa de setas nem miniaturas
+  if (veiculo.fotos.length > 1) {
+    galeriaAnterior.hidden = false;
+    galeriaProxima.hidden = false;
+    galeriaMiniaturas.hidden = false;
+  } else {
+    galeriaAnterior.hidden = true;
+    galeriaProxima.hidden = true;
+    galeriaMiniaturas.hidden = true;
+  }
+
+  // Botão de WhatsApp com o nome do veículo
+  modalWhatsApp.href = montarMensagemVeiculo(veiculo);
+
+  criarMiniaturas();
+
+  document.body.classList.add("modal-aberto");
+  modal.showModal();
+  modal.querySelector(".modal-corpo").scrollTop = 0;
+
+  mostrarFoto(0);
+};
+
+const fecharModal = () => {
+  modal.close();
+};
+
+// Roda sempre que a janela fecha (botão, Esc ou clique fora)
+modal.addEventListener("close", () => {
+  document.body.classList.remove("modal-aberto");
+  veiculoAtual = null;
+
+  if (botaoQueAbriu) {
+    botaoQueAbriu.focus();
+  }
+});
+
+modalFechar.addEventListener("click", fecharModal);
+modalVoltar.addEventListener("click", fecharModal);
+
+// Clicar no fundo escuro fecha
+modal.addEventListener("click", (evento) => {
+  if (evento.target === modal) {
+    fecharModal();
+  }
+});
+
+// Setas do teclado trocam a foto
+modal.addEventListener("keydown", (evento) => {
+  if (evento.key === "ArrowLeft") {
+    fotoAnterior();
+  } else if (evento.key === "ArrowRight") {
+    fotoSeguinte();
+  }
+});
+
+galeriaAnterior.addEventListener("click", fotoAnterior);
+galeriaProxima.addEventListener("click", fotoSeguinte);
+
+/* ===== DESLIZAR NO CELULAR ===== */
+let inicioToque = null;
+
+galeriaPalco.addEventListener("pointerdown", (evento) => {
+  inicioToque = evento.clientX;
+});
+
+galeriaPalco.addEventListener("pointerup", (evento) => {
+  if (inicioToque === null) {
+    return;
+  }
+
+  const diferenca = evento.clientX - inicioToque;
+  inicioToque = null;
+
+  if (diferenca > 50) {
+    fotoAnterior();
+  } else if (diferenca < -50) {
+    fotoSeguinte();
+  }
+});
+
+galeriaPalco.addEventListener("pointercancel", () => {
+  inicioToque = null;
+});
+
+/* ===== BOTÕES "VER DETALHES" DA FROTA ===== */
+document.querySelectorAll("[data-veiculo]").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    abrirModal(botao.dataset.veiculo, botao);
+  });
+});

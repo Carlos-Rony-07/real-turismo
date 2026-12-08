@@ -152,6 +152,32 @@
     aspect-ratio: 21 / 9;
   }
 
+  /* Modal de detalhes do veículo */
+  .modal {
+    width: calc(100% - 3rem);
+  }
+
+  .galeria-miniatura {
+    width: 88px;
+  }
+
+  .modal-info {
+    padding: 1.5rem 2rem 2rem;
+  }
+
+  .modal-info h2 {
+    font-size: 1.75rem;
+  }
+
+  .modal-acoes {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .modal-acoes .botao {
+    width: auto;
+  }
+
   /* Destinos */
   .destinos {
     gap: 2rem;
@@ -435,6 +461,26 @@
 
   .veiculo:last-child img {
     aspect-ratio: 21 / 9;
+  }
+
+  /* Modal de detalhes do veículo */
+  .modal {
+    max-width: 68rem;
+  }
+
+  .modal-corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .modal-info {
+    padding: 2rem 2.25rem;
+  }
+
+  /* O X fica sobre esta coluna, então o título ganha folga à direita */
+  .modal-info h2 {
+    padding-right: 3.5rem;
+    font-size: 2rem;
   }
 
   /* Destinos */

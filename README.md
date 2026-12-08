@@ -12,6 +12,7 @@ Site institucional responsivo para uma empresa de transporte turístico, com van
 - Header fixo com menu em hambúrguer no celular e destaque do link da seção atual
 - Botões de WhatsApp e telefone em destaque, com botão fixo flutuante
 - Catálogo da frota (vans e ônibus) com capacidade de passageiros
+- Janela de detalhes por veículo, com galeria de fotos (setas, miniaturas, deslize no celular e teclado) e botão de WhatsApp que já leva o nome do veículo na mensagem
 - Cards de serviços e destinos que já pré-selecionam o tipo de serviço no formulário
 - Formulário de orçamento que **monta a mensagem e abre o WhatsApp**, sem necessidade de servidor
 - Máscara de telefone, validação de campos e bloqueio de datas passadas
@@ -57,6 +58,7 @@ Não há dependências nem etapa de build.
 - **Telefone e WhatsApp:** altere os links `wa.me` e `tel:` no `index.html` e a constante `numeroWhatsApp` no `js/main.js`.
 - **Cores:** edite as variáveis no início do `css/style.css`.
 - **Frota e destinos:** troque as imagens em `img/` e os textos dos cards no `index.html`.
+- **Detalhes de cada veículo:** edite o objeto `veiculos` no início da seção "Modal de detalhes do veículo" do `js/main.js` (fotos, descrição e comodidades). Troque `fotosReais` para `true` quando todas as fotos do veículo forem reais.
 
 ## Publicação
 
@@ -66,6 +68,12 @@ Os nomes de arquivos diferenciam maiúsculas de minúsculas, então mantenha as 
 ## Próximos passos
 
 - [ ] Fotos reais de toda a frota e dos destinos
+- [ ] Fotos internas reais de cada veículo (hoje a galeria repete a foto externa provisória)
+- [ ] Confirmar as comodidades de cada veículo com o responsável e preencher no `js/main.js`
+- [ ] Perguntas frequentes (FAQ)
+- [ ] Página de política de privacidade e página 404
+- [ ] Painel administrativo para a agenda de viagens
+- [ ] PWA (instalar como app)
 - [ ] Domínio próprio
 - [ ] Calendário de excursões
 - [ ] Depoimentos de clientes

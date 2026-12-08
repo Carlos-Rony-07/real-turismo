@@ -178,6 +178,23 @@
     width: auto;
   }
 
+  /* FAQ */
+  .faq {
+    padding: 3rem 1.5rem;
+  }
+
+  .faq h2 {
+    font-size: 2rem;
+  }
+
+  .faq-lista {
+    max-width: 48rem;
+  }
+
+  .faq-convite .botao {
+    width: auto;
+  }
+
   /* Destinos */
   .destinos {
     gap: 2rem;
@@ -481,6 +498,39 @@
   .modal-info h2 {
     padding-right: 3.5rem;
     font-size: 2rem;
+  }
+
+  /* FAQ */
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 4rem;
+    align-items: start;
+    padding-block: 4rem;
+    padding-inline: max(2rem, calc((100% - 1200px) / 2));
+  }
+
+  .faq h2 {
+    font-size: 2.25rem;
+  }
+
+  .faq-titulo {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+
+  .faq-lista {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    max-width: none;
+  }
+
+  .faq-convite {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 1.5rem;
   }
 
   /* Destinos */

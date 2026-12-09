@@ -132,6 +132,7 @@ summary:focus-visible,
 .header :focus-visible,
 .hero :focus-visible,
 .frota :focus-visible,
+.pagina-topo :focus-visible,
 .rodape :focus-visible {
   outline-color: var(--amarelo);
 }
@@ -1168,6 +1169,133 @@ body.modal-aberto {
 
 .form-status:empty {
   display: none;
+}
+
+.form-aviso {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+.form-aviso a {
+  color: var(--azul);
+  text-decoration: underline;
+}
+
+/* ===== PÁGINAS INTERNAS: TOPO, POLÍTICA E 404 ===== */
+.pagina-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--azul-marinho);
+}
+
+.pagina-topo-voltar {
+  padding: 0.5rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--amarelo);
+  text-decoration: underline;
+}
+
+.politica {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.politica h1 {
+  margin-bottom: 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--azul-marinho);
+}
+
+.politica h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--azul-marinho);
+}
+
+.politica p,
+.politica li {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--texto);
+}
+
+.politica p {
+  margin-bottom: 0.75rem;
+}
+
+.politica ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.politica li {
+  margin-bottom: 0.375rem;
+}
+
+.politica a {
+  color: var(--azul);
+  text-decoration: underline;
+}
+
+.politica-data {
+  margin-bottom: 1.5rem;
+  font-size: 0.9375rem;
+  color: var(--texto-suave);
+}
+
+.erro-404 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 70vh;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.erro-404-numero {
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--azul);
+}
+
+.erro-404 h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--azul-marinho);
+}
+
+.erro-404 p {
+  max-width: 28rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+.erro-404-botoes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 20rem;
+  margin-top: 0.5rem;
+}
+
+.erro-404-botoes .botao {
+  width: 100%;
 }
 
 /* ===== RODAPÉ ===== */

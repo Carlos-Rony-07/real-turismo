@@ -18,6 +18,24 @@ const campoData = document.querySelector("#data");
 const statusForm = document.querySelector("#form-status");
 const numeroWhatsApp = "5586994834007";
 
+/* ===== MENSAGENS DE WHATSAPP POR SERVIÇO ===== */
+const mensagensWhatsApp = {
+  geral: "Olá! Vim pelo site da Real Turismo e gostaria de pedir um orçamento.",
+  turismo:
+    "Olá! Vi o site da Real Turismo e gostaria de um orçamento para uma viagem de turismo.",
+  romarias:
+    "Olá! Vi o site da Real Turismo e gostaria de um orçamento para transporte de romaria.",
+  eventos:
+    "Olá! Vi o site da Real Turismo e gostaria de um orçamento para transporte para evento.",
+  faq: "Olá! Tenho uma dúvida sobre as viagens da Real Turismo.",
+};
+
+const montarLinkWhatsApp = (texto) => {
+  return (
+    "https://wa.me/" + numeroWhatsApp + "?text=" + encodeURIComponent(texto)
+  );
+};
+
 /* ===== HEADER: encolhe ao rolar ===== */
 const atualizarHeader = () => {
   if (window.scrollY > 10) {
@@ -170,6 +188,15 @@ document.querySelectorAll("[data-servico]").forEach((link) => {
   link.addEventListener("click", () => {
     selectServico.value = link.dataset.servico;
   });
+});
+
+/* ===== LINKS DE WHATSAPP COM MENSAGEM POR SERVIÇO ===== */
+document.querySelectorAll("[data-whatsapp]").forEach((link) => {
+  const mensagem = mensagensWhatsApp[link.dataset.whatsapp];
+
+  if (mensagem !== undefined) {
+    link.href = montarLinkWhatsApp(mensagem);
+  }
 });
 
 /* ===== MÁSCARAS DO FORMULÁRIO ===== */
@@ -504,9 +531,7 @@ const montarMensagemVeiculo = (veiculo) => {
     descricao +
     ". Gostaria de pedir um orçamento.";
 
-  const textoCodificado = encodeURIComponent(texto);
-
-  return "https://wa.me/" + numeroWhatsApp + "?text=" + textoCodificado;
+  return montarLinkWhatsApp(texto);
 };
 
 /* ===== ABRIR E FECHAR ===== */

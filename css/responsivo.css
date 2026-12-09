@@ -178,6 +178,41 @@
     width: auto;
   }
 
+  /* Páginas internas */
+  .pagina-topo {
+    padding: 0.75rem 1.5rem;
+  }
+
+  .politica {
+    padding: 3rem 1.5rem 4rem;
+  }
+
+  .politica h1 {
+    font-size: 2.25rem;
+  }
+
+  .politica h2 {
+    font-size: 1.5rem;
+  }
+
+  .erro-404-numero {
+    font-size: 7rem;
+  }
+
+  .erro-404 h1 {
+    font-size: 2.25rem;
+  }
+
+  .erro-404-botoes {
+    flex-direction: row;
+    justify-content: center;
+    max-width: none;
+  }
+
+  .erro-404-botoes .botao {
+    width: auto;
+  }
+
   /* FAQ */
   .faq {
     padding: 3rem 1.5rem;
@@ -498,6 +533,11 @@
   .modal-info h2 {
     padding-right: 3.5rem;
     font-size: 2rem;
+  }
+
+  /* Páginas internas */
+  .pagina-topo {
+    padding-inline: max(2rem, calc((100% - 1200px) / 2));
   }
 
   /* FAQ */

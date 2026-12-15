@@ -48,201 +48,303 @@
           </button>
         </div>
 
-        <div class="barra-acoes">
-          <h1>Viagens</h1>
-          <button type="button" id="botao-nova-viagem" class="botao botao-novo">
-            + Nova viagem
+        <nav class="abas" aria-label="Seções do painel">
+          <button
+            type="button"
+            id="botao-aba-viagens"
+            class="botao botao-contorno"
+            aria-pressed="true"
+          >
+            Viagens
+          </button>
+          <button
+            type="button"
+            id="botao-aba-despesas"
+            class="botao botao-contorno"
+            aria-pressed="false"
+          >
+            Despesas
+          </button>
+        </nav>
+
+        <div id="aba-viagens">
+          <div class="barra-acoes">
+            <h1>Viagens</h1>
+            <button
+              type="button"
+              id="botao-nova-viagem"
+              class="botao botao-novo"
+            >
+              + Nova viagem
+            </button>
+          </div>
+
+          <div id="indicadores" class="indicadores"></div>
+
+          <section id="secao-formulario" class="subcartao" hidden>
+            <h2 id="titulo-formulario">Cadastrar viagem</h2>
+            <form id="form-viagem">
+              <input type="hidden" id="viagem-id" />
+              <div
+                id="alerta-conflito"
+                class="alerta-conflito"
+                role="alert"
+                hidden
+              ></div>
+              <fieldset>
+                <legend>1. Viagem</legend>
+                <div class="grade-formulario">
+                  <label
+                    >Data de ida *<input type="date" id="data-ida" required
+                  /></label>
+                  <label
+                    >Data de volta *<input type="date" id="data-volta" required
+                  /></label>
+                  <label
+                    >Horário de saída<input type="time" id="horario-saida"
+                  /></label>
+                  <label
+                    >Destino *<input
+                      type="text"
+                      id="destino"
+                      maxlength="120"
+                      required
+                  /></label>
+                  <label
+                    >Local de embarque<input
+                      type="text"
+                      id="embarque"
+                      maxlength="160"
+                  /></label>
+                  <label
+                    >Status
+                    <select id="status">
+                      <option value="Pendente">Pendente</option>
+                      <option value="Confirmada">Confirmada</option>
+                      <option value="Concluída">Concluída</option>
+                      <option value="Cancelada">Cancelada</option>
+                    </select>
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>2. Cliente</legend>
+                <div class="grade-formulario">
+                  <label
+                    >Cliente *<input
+                      type="text"
+                      id="cliente"
+                      maxlength="120"
+                      required
+                  /></label>
+                  <label
+                    >Telefone<input type="tel" id="telefone" maxlength="30"
+                  /></label>
+                  <label
+                    >Quantidade de passageiros<input
+                      type="number"
+                      id="passageiros"
+                      min="1"
+                      step="1"
+                  /></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>3. Transporte</legend>
+                <div class="grade-formulario">
+                  <label
+                    >Veículo *<input
+                      type="text"
+                      id="veiculo"
+                      maxlength="120"
+                      required
+                      list="lista-veiculos"
+                  /></label>
+                  <datalist id="lista-veiculos">
+                    <option
+                      value="Van Renault Master prata (15 lugares)"
+                    ></option>
+                    <option
+                      value="Van Renault Master branca (15 lugares)"
+                    ></option>
+                    <option
+                      value="Van Mercedes Sprinter prata (20 lugares)"
+                    ></option>
+                    <option
+                      value="Van Mercedes Sprinter branca (20 lugares)"
+                    ></option>
+                    <option value="Ônibus (50 lugares)"></option>
+                  </datalist>
+                  <label
+                    >Motorista *<input
+                      type="text"
+                      id="motorista"
+                      maxlength="120"
+                      required
+                  /></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>4. Financeiro</legend>
+                <div class="grade-formulario">
+                  <label
+                    >Valor total (R$)<input
+                      type="number"
+                      id="valor-total"
+                      min="0"
+                      step="0.01"
+                  /></label>
+                  <label
+                    >Sinal pago (R$)<input
+                      type="number"
+                      id="sinal-pago"
+                      min="0"
+                      step="0.01"
+                  /></label>
+                  <label
+                    >Forma de pagamento<input
+                      type="text"
+                      id="forma-pagamento"
+                      maxlength="60"
+                  /></label>
+                  <p class="restante">
+                    Valor restante<strong id="valor-restante">R$ 0,00</strong>
+                  </p>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>5. Observações</legend>
+                <div class="grade-formulario">
+                  <label class="campo-largo"
+                    >Observações<textarea
+                      id="observacoes"
+                      rows="3"
+                      maxlength="1000"
+                    ></textarea>
+                  </label>
+                </div>
+              </fieldset>
+              <div class="acoes-formulario">
+                <button type="submit" id="botao-salvar" class="botao">
+                  Salvar viagem
+                </button>
+                <button
+                  type="button"
+                  id="botao-cancelar-formulario"
+                  class="botao botao-contorno"
+                >
+                  Cancelar
+                </button>
+              </div>
+              <p
+                id="aviso-formulario"
+                class="aviso"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </form>
+          </section>
+
+          <div class="filtros">
+            <label
+              >Buscar<input
+                type="search"
+                id="busca"
+                placeholder="Destino ou cliente"
+            /></label>
+            <label
+              >Status<select id="filtro-status">
+                <option value="">Todos</option>
+                <option>Pendente</option>
+                <option>Confirmada</option>
+                <option>Concluída</option>
+                <option>Cancelada</option>
+              </select></label
+            >
+          </div>
+          <p
+            id="aviso-lista"
+            class="aviso"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <div id="lista-viagens" class="lista-viagens"></div>
+          <button
+            type="button"
+            id="botao-atualizar"
+            class="botao botao-contorno"
+          >
+            Atualizar lista
           </button>
         </div>
 
-        <div id="indicadores" class="indicadores"></div>
-
-        <section id="secao-formulario" class="subcartao" hidden>
-          <h2 id="titulo-formulario">Cadastrar viagem</h2>
-          <form id="form-viagem">
-            <input type="hidden" id="viagem-id" />
-            <div
-              id="alerta-conflito"
-              class="alerta-conflito"
-              role="alert"
-              hidden
-            ></div>
-            <fieldset>
-              <legend>1. Viagem</legend>
-              <div class="grade-formulario">
-                <label
-                  >Data de ida *<input type="date" id="data-ida" required
-                /></label>
-                <label
-                  >Data de volta *<input type="date" id="data-volta" required
-                /></label>
-                <label
-                  >Horário de saída<input type="time" id="horario-saida"
-                /></label>
-                <label
-                  >Destino *<input
-                    type="text"
-                    id="destino"
-                    maxlength="120"
-                    required
-                /></label>
-                <label
-                  >Local de embarque<input
-                    type="text"
-                    id="embarque"
-                    maxlength="160"
-                /></label>
-                <label
-                  >Status
-                  <select id="status">
-                    <option value="Pendente">Pendente</option>
-                    <option value="Confirmada">Confirmada</option>
-                    <option value="Concluída">Concluída</option>
-                    <option value="Cancelada">Cancelada</option>
-                  </select>
-                </label>
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>2. Cliente</legend>
-              <div class="grade-formulario">
-                <label
-                  >Cliente *<input
-                    type="text"
-                    id="cliente"
-                    maxlength="120"
-                    required
-                /></label>
-                <label
-                  >Telefone<input type="tel" id="telefone" maxlength="30"
-                /></label>
-                <label
-                  >Quantidade de passageiros<input
-                    type="number"
-                    id="passageiros"
-                    min="1"
-                    step="1"
-                /></label>
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>3. Transporte</legend>
-              <div class="grade-formulario">
-                <label
-                  >Veículo *<input
-                    type="text"
-                    id="veiculo"
-                    maxlength="120"
-                    required
-                    list="lista-veiculos"
-                /></label>
-                <datalist id="lista-veiculos">
-                  <option
-                    value="Van Renault Master prata (15 lugares)"
-                  ></option>
-                  <option
-                    value="Van Renault Master branca (15 lugares)"
-                  ></option>
-                  <option
-                    value="Van Mercedes Sprinter prata (20 lugares)"
-                  ></option>
-                  <option
-                    value="Van Mercedes Sprinter branca (20 lugares)"
-                  ></option>
-                  <option value="Ônibus (50 lugares)"></option>
-                </datalist>
-                <label
-                  >Motorista *<input
-                    type="text"
-                    id="motorista"
-                    maxlength="120"
-                    required
-                /></label>
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>4. Financeiro</legend>
-              <div class="grade-formulario">
-                <label
-                  >Valor total (R$)<input
-                    type="number"
-                    id="valor-total"
-                    min="0"
-                    step="0.01"
-                /></label>
-                <label
-                  >Sinal pago (R$)<input
-                    type="number"
-                    id="sinal-pago"
-                    min="0"
-                    step="0.01"
-                /></label>
-                <label
-                  >Forma de pagamento<input
-                    type="text"
-                    id="forma-pagamento"
-                    maxlength="60"
-                /></label>
-                <p class="restante">
-                  Valor restante<strong id="valor-restante">R$ 0,00</strong>
-                </p>
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>5. Observações</legend>
-              <div class="grade-formulario">
-                <label class="campo-largo"
-                  >Observações<textarea
-                    id="observacoes"
-                    rows="3"
-                    maxlength="1000"
-                  ></textarea>
-                </label>
-              </div>
-            </fieldset>
+        <div id="aba-despesas" hidden>
+          <h1>Despesas</h1>
+          <form id="form-despesa" class="subcartao">
+            <h2 id="titulo-despesa">Nova despesa</h2>
+            <input type="hidden" id="despesa-id" />
+            <div class="grade-formulario">
+              <label
+                >Data *<input type="date" id="despesa-data" required
+              /></label>
+              <label
+                >Tipo *<select id="despesa-tipo" required>
+                  <option value="">Escolha</option>
+                  <option>Combustível</option>
+                  <option>Pedágio</option>
+                  <option>Manutenção</option>
+                  <option>Alimentação</option>
+                  <option>Diária do motorista</option>
+                  <option>Outros</option>
+                </select></label
+              >
+              <label
+                >Valor (R$) *<input
+                  type="number"
+                  id="despesa-valor"
+                  min="0.01"
+                  step="0.01"
+                  required
+              /></label>
+              <label>Viagem<select id="despesa-viagem"></select></label>
+              <label class="campo-largo"
+                >Descrição<input
+                  type="text"
+                  id="despesa-descricao"
+                  maxlength="160"
+              /></label>
+            </div>
             <div class="acoes-formulario">
-              <button type="submit" id="botao-salvar" class="botao">
-                Salvar viagem
+              <button type="submit" id="botao-salvar-despesa" class="botao">
+                Salvar despesa
               </button>
               <button
                 type="button"
-                id="botao-cancelar-formulario"
+                id="botao-limpar-despesa"
                 class="botao botao-contorno"
               >
-                Cancelar
+                Limpar
               </button>
             </div>
             <p
-              id="aviso-formulario"
+              id="aviso-despesa"
               class="aviso"
               role="status"
               aria-live="polite"
             ></p>
           </form>
-        </section>
-
-        <div class="filtros">
-          <label
-            >Buscar<input
-              type="search"
-              id="busca"
-              placeholder="Destino ou cliente"
-          /></label>
-          <label
-            >Status<select id="filtro-status">
-              <option value="">Todos</option>
-              <option>Pendente</option>
-              <option>Confirmada</option>
-              <option>Concluída</option>
-              <option>Cancelada</option>
-            </select></label
-          >
+          <div class="filtros">
+            <label>Resumo do mês<input type="month" id="mes-resumo" /></label>
+          </div>
+          <p
+            id="aviso-despesas"
+            class="aviso"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <div id="resumo-mes" class="indicadores"></div>
+          <div id="lista-despesas" class="lista-viagens"></div>
         </div>
-        <p id="aviso-lista" class="aviso" role="status" aria-live="polite"></p>
-        <div id="lista-viagens" class="lista-viagens"></div>
-        <button type="button" id="botao-atualizar" class="botao botao-contorno">
-          Atualizar lista
-        </button>
       </section>
       <a class="voltar" href="index.html">Voltar ao site</a>
     </main>
@@ -263,6 +365,7 @@
       </form>
     </dialog>
     <script src="js/admin.js"></script>
+    <script src="js/despesas.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </body>
 </html>

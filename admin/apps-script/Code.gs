@@ -1,6 +1,6 @@
 /* =========================================================
    REAL TURISMO — Painel administrativo
-   Google Apps Script — Etapas 1 a 3
+   Google Apps Script — Viagens e despesas
    ========================================================= */
 
 const ABAS = {
@@ -39,6 +39,8 @@ const ERROS_DE_VALIDACAO = [
   "valores_invalidos",
   "dados_invalidos",
   "viagem_nao_encontrada",
+  "despesa_invalida",
+  "despesa_nao_encontrada",
 ];
 
 const COLUNAS_TEXTO = {
@@ -358,7 +360,113 @@ const salvarViagem = (dados) => {
   }
 };
 
+const obterAbaDespesas = () => {
+  const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Despesas");
+  if (!aba) {
+    throw new Error("aba_despesas_nao_encontrada");
+  }
+  return aba;
+};
+
+const listarDespesas = () => {
+  const aba = obterAbaDespesas();
+  if (aba.getLastRow() < 2) {
+    return [];
+  }
+
+  return aba
+    .getRange(2, 1, aba.getLastRow() - 1, ABAS.Despesas.length)
+    .getValues()
+    .map((linha) => {
+      const despesa = {};
+      ABAS.Despesas.forEach((coluna, posicao) => {
+        let valor = linha[posicao];
+        if (valor instanceof Date) {
+          valor = Utilities.formatDate(
+            valor,
+            Session.getScriptTimeZone(),
+            "yyyy-MM-dd",
+          );
+        }
+        despesa[coluna] = valor;
+      });
+      return despesa;
+    })
+    .filter((despesa) => despesa.id !== "");
+};
+
+const linhaDaDespesa = (aba, id) => {
+  const posicao = listarIdsDespesas(aba).indexOf(String(id));
+  if (posicao < 0) {
+    throw new Error("despesa_nao_encontrada");
+  }
+  return posicao + 2;
+};
+
+const listarIdsDespesas = (aba) => {
+  if (aba.getLastRow() < 2) {
+    return [];
+  }
+  return aba
+    .getRange(2, 1, aba.getLastRow() - 1, 1)
+    .getValues()
+    .map((linha) => String(linha[0]));
+};
+
+const salvarDespesa = (dados) => {
+  const valor = Number(dados.valor);
+  const dataValida = /^\d{4}-\d{2}-\d{2}$/.test(String(dados.data));
+  if (!dataValida || !dados.tipo || !(valor > 0)) {
+    throw new Error("despesa_invalida");
+  }
+
+  const bloqueio = LockService.getScriptLock();
+  bloqueio.waitLock(30000);
+  try {
+    const aba = obterAbaDespesas();
+    let numeroLinha = Math.max(aba.getLastRow(), 1) + 1;
+    if (dados.id) {
+      numeroLinha = linhaDaDespesa(aba, dados.id);
+    }
+
+    const despesa = {
+      id: dados.id || Utilities.getUuid(),
+      viagemId: dados.viagemId || "",
+      tipo: String(dados.tipo),
+      descricao: String(dados.descricao || ""),
+      valor: valor,
+      data: dados.data,
+    };
+    COLUNAS_TEXTO.Despesas.forEach((coluna) => {
+      aba
+        .getRange(numeroLinha, ABAS.Despesas.indexOf(coluna) + 1)
+        .setNumberFormat("@");
+    });
+    aba
+      .getRange(numeroLinha, 1, 1, ABAS.Despesas.length)
+      .setValues([ABAS.Despesas.map((coluna) => despesa[coluna])]);
+    return { despesa: despesa };
+  } finally {
+    bloqueio.releaseLock();
+  }
+};
+
+const excluirDespesa = (dados) => {
+  const bloqueio = LockService.getScriptLock();
+  bloqueio.waitLock(30000);
+  try {
+    const aba = obterAbaDespesas();
+    aba.deleteRow(linhaDaDespesa(aba, dados.id));
+    return { excluido: true };
+  } finally {
+    bloqueio.releaseLock();
+  }
+};
+
 const ACOES = {
+  listarDespesas: () => ({ despesas: listarDespesas() }),
+  salvarDespesa: (usuario, dados) => salvarDespesa(dados),
+  excluirDespesa: (usuario, dados) => excluirDespesa(dados),
   ping: (usuario) => ({ usuario: usuario }),
   listarViagens: () => ({ viagens: listarViagens() }),
   salvarViagem: (usuario, dados) => salvarViagem(dados),

@@ -1,6 +1,6 @@
 /* =========================================================
    REAL TURISMO — admin.js
-   Etapa 3: cadastro, listagem e visualização de viagens
+   Cadastro, listagem, filtros e aviso de conflito de viagens
    ========================================================= */
 
 const CONFIG = {
@@ -191,6 +191,13 @@ const renderizarViagens = (viagens) => {
     );
 
     topo.append(titulo, status);
+    status.dataset.status = status.textContent;
+    cartao.dataset.status = status.textContent;
+    cartao.dataset.busca = (
+      viagem.destino +
+      " " +
+      viagem.cliente
+    ).toLowerCase();
     cartao.appendChild(topo);
 
     // Informações resumidas sempre visíveis.
@@ -372,6 +379,8 @@ const carregarViagens = async () => {
       viagensCarregadas = resposta.resultado.viagens || [];
 
       renderizarViagens(viagensCarregadas);
+      mostrarIndicadores(viagensCarregadas);
+      filtrarViagens();
 
       mostrarAviso(
         avisoLista,
@@ -396,6 +405,8 @@ const carregarViagens = async () => {
 
 const limparFormulario = () => {
   formulario.reset();
+  limparConflito();
+  campo("valor-restante").textContent = formatarMoeda(0);
 
   document.getElementById("viagem-id").value = "";
 
@@ -442,6 +453,7 @@ const abrirFormulario = (viagem) => {
     });
   }
 
+  atualizarRestante();
   secaoFormulario.hidden = false;
 
   secaoFormulario.scrollIntoView({
@@ -469,28 +481,122 @@ const coletarDadosFormulario = () => ({
   observacoes: document.getElementById("observacoes").value.trim(),
 });
 
-const descreverConflitos = (conflitos) => {
-  return conflitos
-    .map((item) => {
-      return (
-        "• " +
-        item.cliente +
-        " — " +
-        item.destino +
-        " (" +
-        formatarData(item.dataIda) +
-        " a " +
-        formatarData(item.dataVolta) +
-        "): mesmo " +
-        item.motivo +
-        "."
+const campo = (id) => document.getElementById(id);
+
+const periodo = (viagem) =>
+  formatarData(viagem.dataIda) + " a " + formatarData(viagem.dataVolta);
+
+const limparConflito = () => {
+  campo("alerta-conflito").hidden = true;
+  formulario.querySelectorAll(".campo-conflito").forEach((item) => {
+    item.classList.remove("campo-conflito");
+  });
+};
+
+// Abre o aviso e devolve true se o usuário escolher salvar mesmo assim.
+const perguntarConflito = (conflitos) => {
+  const modal = campo("modal-conflito");
+  const lista = campo("lista-conflitos");
+  lista.replaceChildren();
+
+  conflitos.forEach((item) => {
+    const cartao = criarElemento("div", "conflito", "");
+    if (item.motivo.includes("veículo")) {
+      cartao.appendChild(
+        criarElemento("p", "motivo", "Mesmo veículo: " + item.veiculo),
       );
-    })
-    .join("\n");
+    }
+    if (item.motivo.includes("motorista")) {
+      cartao.appendChild(
+        criarElemento("p", "motivo", "Mesmo motorista: " + item.motorista),
+      );
+    }
+    adicionarDetalhe(cartao, "Quando", periodo(item));
+    adicionarDetalhe(cartao, "Cliente", item.cliente);
+    adicionarDetalhe(cartao, "Destino", item.destino);
+    lista.appendChild(cartao);
+  });
+
+  modal.returnValue = "";
+  modal.showModal();
+
+  return new Promise((resolver) => {
+    modal.addEventListener(
+      "close",
+      () => resolver(modal.returnValue === "salvar"),
+      { once: true },
+    );
+  });
+};
+
+// Depois de "Voltar e corrigir": mostra o motivo e marca os campos.
+const marcarConflito = (conflitos) => {
+  const ids = ["data-ida", "data-volta"];
+  if (conflitos.some((item) => item.motivo.includes("veículo"))) {
+    ids.push("veiculo");
+  }
+  if (conflitos.some((item) => item.motivo.includes("motorista"))) {
+    ids.push("motorista");
+  }
+  ids.forEach((id) => {
+    campo(id).parentElement.classList.add("campo-conflito");
+  });
+
+  const alerta = campo("alerta-conflito");
+  alerta.textContent =
+    "⚠ Viagem NÃO salva por conflito de agenda. Altere um dos campos em vermelho: datas, veículo ou motorista.";
+  alerta.hidden = false;
+  alerta.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+const atualizarRestante = () => {
+  const total = Number(campo("valor-total").value) || 0;
+  const sinal = Number(campo("sinal-pago").value) || 0;
+  campo("valor-restante").textContent = formatarMoeda(total - sinal);
+};
+
+const mostrarIndicadores = (viagens) => {
+  const hoje = new Date().toLocaleDateString("sv-SE");
+  const ativas = viagens.filter((v) => v.status !== "Cancelada");
+  const aReceber = ativas.reduce(
+    (soma, v) =>
+      soma + (Number(v.valorTotal) || 0) - (Number(v.sinalPago) || 0),
+    0,
+  );
+  const itens = [
+    [
+      "Próximas viagens",
+      ativas.filter((v) => v.status !== "Concluída" && v.dataVolta >= hoje)
+        .length,
+    ],
+    ["Pendentes", ativas.filter((v) => v.status === "Pendente").length],
+    ["A receber", formatarMoeda(aReceber)],
+    ["Canceladas", viagens.length - ativas.length],
+  ];
+
+  campo("indicadores").replaceChildren(
+    ...itens.map(([titulo, valor]) => {
+      const caixa = criarElemento("p", "indicador", titulo);
+      caixa.appendChild(criarElemento("strong", "", String(valor)));
+      return caixa;
+    }),
+  );
+};
+
+const filtrarViagens = () => {
+  const busca = campo("busca").value.trim().toLowerCase();
+  const status = campo("filtro-status").value;
+
+  listaViagens.querySelectorAll(".cartao-viagem").forEach((cartao) => {
+    const combinaBusca = cartao.dataset.busca.includes(busca);
+    const combinaStatus = !status || cartao.dataset.status === status;
+    cartao.hidden = !(combinaBusca && combinaStatus);
+  });
 };
 
 const enviarViagem = async (dados) => {
   botaoSalvar.disabled = true;
+  limparConflito();
 
   mostrarAviso(avisoFormulario, "Salvando viagem...", "");
 
@@ -505,25 +611,16 @@ const enviarViagem = async (dados) => {
     const resultado = resposta.resultado;
 
     if (!resultado.salvo && resultado.conflitos && resultado.conflitos.length) {
-      const mensagem =
-        "Atenção: encontrei conflito(s) de agenda:\n\n" +
-        descreverConflitos(resultado.conflitos) +
-        "\n\nDeseja salvar mesmo assim?";
-
-      const confirmar = window.confirm(mensagem);
+      const confirmar = await perguntarConflito(resultado.conflitos);
 
       if (confirmar) {
         dados.confirmarConflito = true;
-
         await enviarViagem(dados);
         return;
       }
 
-      mostrarAviso(
-        avisoFormulario,
-        "A viagem não foi salva. Ajuste as datas, veículo ou motorista.",
-        "erro",
-      );
+      mostrarAviso(avisoFormulario, "", "");
+      marcarConflito(resultado.conflitos);
       return;
     }
 
@@ -663,5 +760,13 @@ document
 botaoAtualizar.addEventListener("click", carregarViagens);
 
 botaoSair.addEventListener("click", sair);
+
+campo("busca").addEventListener("input", filtrarViagens);
+campo("filtro-status").addEventListener("change", filtrarViagens);
+campo("valor-total").addEventListener("input", atualizarRestante);
+campo("sinal-pago").addEventListener("input", atualizarRestante);
+formulario.addEventListener("input", (evento) => {
+  evento.target.parentElement.classList.remove("campo-conflito");
+});
 
 window.addEventListener("load", iniciarGoogle);

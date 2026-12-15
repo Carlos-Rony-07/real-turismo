@@ -1,9 +1,5 @@
 @charset "UTF-8";
 
-/* =========================================================
-   REAL TURISMO — admin.css (painel, mobile-first)
-   ========================================================= */
-
 :root {
   --azul-marinho: #0b2a66;
   --amarelo: #ffc400;
@@ -14,7 +10,6 @@
   --borda: #c9d3df;
   --verde: #0a6b2d;
   --vermelho: #b00020;
-
   --fonte: "Poppins", sans-serif;
   --raio: 12px;
 }
@@ -29,19 +24,24 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--fonte);
-  font-size: 1.125rem;
+  font-size: 1.05rem;
   line-height: 1.6;
   color: var(--texto);
-  background-color: var(--fundo-claro);
+  background: var(--fundo-claro);
 }
 
 h1,
+h2,
+h3,
 p {
-  margin: 0;
+  margin-top: 0;
 }
 
-button {
-  font-family: inherit;
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 [hidden] {
@@ -50,21 +50,26 @@ button {
 
 .painel {
   width: 100%;
-  max-width: 560px;
+  max-width: 600px;
   margin: 0 auto;
   padding: 24px 16px 48px;
 }
 
+.painel-amplo {
+  max-width: 1040px;
+}
+
 .painel-titulo {
   margin-bottom: 20px;
-  font-size: 1.75rem;
+  font-size: 1.8rem;
   line-height: 1.2;
   color: var(--azul-marinho);
 }
 
-.cartao {
+.cartao,
+.subcartao {
   padding: 20px;
-  background-color: var(--branco);
+  background: var(--branco);
   border: 2px solid var(--borda);
   border-radius: var(--raio);
 }
@@ -74,9 +79,9 @@ button {
 }
 
 .cartao-email {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   color: var(--texto-suave);
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .botao-google {
@@ -92,10 +97,10 @@ button {
   min-height: 52px;
   margin-bottom: 12px;
   padding: 12px 16px;
-  font-size: 1.125rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--branco);
-  background-color: var(--azul-marinho);
+  background: var(--azul-marinho);
   border: 2px solid var(--azul-marinho);
   border-radius: var(--raio);
   cursor: pointer;
@@ -103,11 +108,14 @@ button {
 
 .botao-contorno {
   color: var(--azul-marinho);
-  background-color: var(--branco);
+  background: var(--branco);
 }
 
 .botao:focus-visible,
-.voltar:focus-visible {
+.voltar:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 4px solid var(--amarelo);
   outline-offset: 2px;
 }
@@ -119,8 +127,9 @@ button {
 
 .aviso {
   min-height: 1.6em;
-  margin-top: 12px;
+  margin: 12px 0;
   font-weight: 600;
+  white-space: pre-line;
 }
 
 .aviso-ok {
@@ -137,4 +146,227 @@ button {
   font-weight: 600;
   color: var(--azul-marinho);
   text-decoration: underline;
+}
+
+.cabecalho-painel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.botao-sair {
+  max-width: 160px;
+}
+
+.barra-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 24px 0 16px;
+}
+
+.barra-acoes h2,
+.subcartao h2 {
+  margin-bottom: 8px;
+  color: var(--azul-marinho);
+}
+
+.botao-novo {
+  max-width: 220px;
+}
+
+.subcartao {
+  margin: 16px 0 24px;
+  padding: 16px;
+  background: #f9fbfe;
+}
+
+.grade-formulario {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.grade-formulario label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.grade-formulario input,
+.grade-formulario select,
+.grade-formulario textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 10px;
+  color: var(--texto);
+  background: var(--branco);
+  border: 1px solid #8795a8;
+  border-radius: 8px;
+}
+
+.grade-formulario textarea {
+  resize: vertical;
+}
+
+.acoes-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 18px;
+}
+
+/* LISTA DE VIAGENS */
+
+.lista-viagens {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.cartao-viagem {
+  padding: 16px;
+  border: 1px solid var(--borda);
+  border-left: 5px solid var(--azul-marinho);
+  border-radius: 10px;
+  background: var(--branco);
+}
+
+.viagem-topo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.viagem-topo h3 {
+  margin: 0;
+  color: var(--azul-marinho);
+  font-size: 1.15rem;
+}
+
+.status-viagem {
+  align-self: flex-start;
+  padding: 2px 9px;
+  color: var(--azul-marinho);
+  background: #e8eef8;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.detalhe-viagem {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+/* BOTÃO DE VISUALIZAÇÃO */
+
+.botao-detalhes {
+  margin: 14px 0 0;
+}
+
+.detalhes-completos {
+  margin-top: 16px;
+  padding: 14px;
+  background: #f4f7fb;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+}
+
+.grupo-detalhes {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.grupo-detalhes:first-child {
+  padding-top: 0;
+}
+
+.grupo-detalhes:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.titulo-detalhes {
+  margin: 0 0 10px;
+  color: var(--azul-marinho);
+  font-size: 1.05rem;
+}
+
+.informacao-detalhada {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.informacao-detalhada strong {
+  color: var(--texto);
+}
+
+.informacao-detalhada span {
+  color: var(--texto-suave);
+}
+
+.botao-editar {
+  margin: 10px 0 0;
+}
+
+.lista-vazia {
+  padding: 16px;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+/* TELAS MAIORES */
+
+@media (min-width: 680px) {
+  .painel {
+    padding: 36px 24px 56px;
+  }
+
+  .cabecalho-painel,
+  .barra-acoes {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .botao-sair {
+    margin: 0;
+  }
+
+  .barra-acoes {
+    margin-top: 30px;
+  }
+
+  .grade-formulario {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .campo-largo {
+    grid-column: 1 / -1;
+  }
+
+  .acoes-formulario {
+    flex-direction: row;
+  }
+
+  .acoes-formulario .botao {
+    max-width: 240px;
+  }
+
+  .lista-viagens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .viagem-topo {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 }

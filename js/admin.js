@@ -1,8 +1,8 @@
 /* =========================================================
-   REAL TURISMO — admin.js (Etapa 2: login e teste do ping)
+   REAL TURISMO — admin.js
+   Etapa 3: cadastro, listagem e visualização de viagens
    ========================================================= */
 
-// ===== CONFIGURAÇÃO (nenhum dos dois é segredo) =====
 const CONFIG = {
   clientId:
     "683303333429-1k7upoe6tf828vjtvscj6o4gapcaeult.apps.googleusercontent.com",
@@ -10,17 +10,23 @@ const CONFIG = {
     "https://script.google.com/macros/s/AKfycbw6IZfaDumEr0kVjduB6VNR6R_fVPOEQfIPFkQ0_VNgulZkNPsRPikegdSbm2rLBNKH/exec",
 };
 
-// O token do Google fica só na memória (some ao recarregar a página)
 let token = "";
+let viagensCarregadas = [];
 
 const telaLogin = document.getElementById("tela-login");
 const telaPainel = document.getElementById("tela-painel");
 const avisoLogin = document.getElementById("aviso-login");
 const nomeUsuario = document.getElementById("nome-usuario");
 const emailUsuario = document.getElementById("email-usuario");
-const botaoPing = document.getElementById("botao-ping");
 const botaoSair = document.getElementById("botao-sair");
-const resultadoPing = document.getElementById("resultado-ping");
+const botaoNovaViagem = document.getElementById("botao-nova-viagem");
+const botaoAtualizar = document.getElementById("botao-atualizar");
+const secaoFormulario = document.getElementById("secao-formulario");
+const formulario = document.getElementById("form-viagem");
+const botaoSalvar = document.getElementById("botao-salvar");
+const avisoFormulario = document.getElementById("aviso-formulario");
+const avisoLista = document.getElementById("aviso-lista");
+const listaViagens = document.getElementById("lista-viagens");
 
 const MENSAGENS_ERRO = {
   nao_autorizado:
@@ -28,14 +34,24 @@ const MENSAGENS_ERRO = {
   pedido_invalido: "O pedido enviado ao script estava inválido.",
   acao_desconhecida: "O script não conhece essa ação. Atualize a implantação.",
   erro_interno: "O script teve um erro interno. Tente de novo.",
+  campos_obrigatorios: "Preencha todos os campos obrigatórios.",
+  status_invalido: "Escolha um status válido.",
+  valores_invalidos:
+    "Confira os valores: não podem ser negativos, e o sinal não pode passar do valor total.",
+  datas_invalidas: "Confira as datas: a volta não pode ser antes da ida.",
+  dados_invalidos: "Os dados da viagem são inválidos.",
+  viagem_nao_encontrada: "Não encontrei essa viagem para atualizar.",
 };
 
 const textoDoErro = (codigo) => {
-  if (MENSAGENS_ERRO[codigo]) {
-    return MENSAGENS_ERRO[codigo];
-  }
+  return MENSAGENS_ERRO[codigo] || "Erro desconhecido.";
+};
 
-  return "Erro desconhecido.";
+const codigoDoErro = (resposta) => {
+  if (resposta && resposta.erro) {
+    return resposta.erro;
+  }
+  return "";
 };
 
 const mostrarAviso = (elemento, texto, tipo) => {
@@ -49,39 +65,505 @@ const mostrarAviso = (elemento, texto, tipo) => {
   }
 };
 
-const configuracaoPreenchida = () => {
-  const idOk = CONFIG.clientId.indexOf("COLE_AQUI") === -1;
-  const urlOk = CONFIG.urlScript.indexOf("COLE_AQUI") === -1;
+// Login vencido (o token do Google dura cerca de 1 hora): volta para a tela de entrada.
+const tratarFalha = (resposta, elementoAviso) => {
+  const codigo = codigoDoErro(resposta);
 
-  return idOk && urlOk;
+  if (codigo === "nao_autorizado" && !telaPainel.hidden) {
+    mostrarLogin();
+    mostrarAviso(avisoLogin, textoDoErro(codigo), "erro");
+    return;
+  }
+
+  mostrarAviso(elementoAviso, textoDoErro(codigo), "erro");
 };
 
-// Content-Type text/plain evita o bloqueio de CORS (sem pré-checagem)
 const chamarScript = async (acao, dados) => {
   const resposta = await fetch(CONFIG.urlScript, {
     method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ acao: acao, token: token, dados: dados || {} }),
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8",
+    },
+    body: JSON.stringify({
+      acao: acao,
+      token: token,
+      dados: dados || {},
+    }),
   });
 
   return resposta.json();
 };
 
+const formatarData = (data) => {
+  if (!data) {
+    return "—";
+  }
+
+  const partes = String(data).split("-");
+
+  if (partes.length !== 3) {
+    return data;
+  }
+
+  return partes[2] + "/" + partes[1] + "/" + partes[0];
+};
+
+const formatarMoeda = (valor) => {
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) {
+    return "R$ 0,00";
+  }
+
+  return numero.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+};
+
+const criarElemento = (tag, classe, texto) => {
+  const elemento = document.createElement(tag);
+
+  if (classe) {
+    elemento.className = classe;
+  }
+
+  elemento.textContent = texto || "";
+
+  return elemento;
+};
+
+const textoDoDetalhe = (valor) => {
+  if (valor === undefined || valor === null || valor === "") {
+    return "—";
+  }
+  return String(valor);
+};
+
+const adicionarDetalhe = (container, titulo, valor) => {
+  const linha = criarElemento("p", "informacao-detalhada", "");
+
+  const rotulo = criarElemento("strong", "", titulo + ": ");
+  const conteudo = criarElemento("span", "", textoDoDetalhe(valor));
+
+  linha.append(rotulo, conteudo);
+  container.appendChild(linha);
+};
+
+const criarSecaoDetalhes = (titulo, dados) => {
+  const secao = criarElemento("section", "grupo-detalhes", "");
+
+  secao.appendChild(criarElemento("h4", "titulo-detalhes", titulo));
+
+  dados.forEach((item) => {
+    adicionarDetalhe(secao, item.titulo, item.valor);
+  });
+
+  return secao;
+};
+
+const renderizarViagens = (viagens) => {
+  listaViagens.replaceChildren();
+
+  if (!viagens.length) {
+    listaViagens.appendChild(
+      criarElemento("p", "lista-vazia", "Nenhuma viagem cadastrada ainda."),
+    );
+
+    return;
+  }
+
+  viagens.forEach((viagem, indice) => {
+    const cartao = criarElemento("article", "cartao-viagem", "");
+
+    const topo = criarElemento("div", "viagem-topo", "");
+
+    const titulo = criarElemento(
+      "h3",
+      "",
+      viagem.destino || "Viagem sem destino",
+    );
+
+    const status = criarElemento(
+      "span",
+      "status-viagem",
+      viagem.status || "Pendente",
+    );
+
+    topo.append(titulo, status);
+    cartao.appendChild(topo);
+
+    // Informações resumidas sempre visíveis.
+
+    const resumo = [
+      "Ida: " +
+        formatarData(viagem.dataIda) +
+        " | Volta: " +
+        formatarData(viagem.dataVolta),
+
+      "Cliente: " + (viagem.cliente || "—"),
+
+      "Veículo: " + (viagem.veiculo || "—"),
+
+      "Motorista: " + (viagem.motorista || "—"),
+    ];
+
+    resumo.forEach((texto) => {
+      cartao.appendChild(criarElemento("p", "detalhe-viagem", texto));
+    });
+
+    // Área com todas as informações.
+
+    const detalhes = criarElemento("div", "detalhes-completos", "");
+
+    detalhes.id = "detalhes-viagem-" + indice;
+    detalhes.hidden = true;
+
+    const valorTotal = Number(viagem.valorTotal) || 0;
+    const sinalPago = Number(viagem.sinalPago) || 0;
+    const restante = valorTotal - sinalPago;
+
+    const secaoDatas = criarSecaoDetalhes("📅 Datas e horários", [
+      {
+        titulo: "Data de ida",
+        valor: formatarData(viagem.dataIda),
+      },
+      {
+        titulo: "Data de volta",
+        valor: formatarData(viagem.dataVolta),
+      },
+      {
+        titulo: "Horário de saída",
+        valor: viagem.horarioSaida,
+      },
+    ]);
+
+    const secaoCliente = criarSecaoDetalhes("👤 Cliente", [
+      {
+        titulo: "Nome",
+        valor: viagem.cliente,
+      },
+      {
+        titulo: "Telefone",
+        valor: viagem.telefone,
+      },
+      {
+        titulo: "Passageiros",
+        valor: viagem.passageiros,
+      },
+    ]);
+
+    const secaoTransporte = criarSecaoDetalhes("🚐 Transporte", [
+      {
+        titulo: "Destino",
+        valor: viagem.destino,
+      },
+      {
+        titulo: "Local de embarque",
+        valor: viagem.embarque,
+      },
+      {
+        titulo: "Veículo",
+        valor: viagem.veiculo,
+      },
+      {
+        titulo: "Motorista",
+        valor: viagem.motorista,
+      },
+    ]);
+
+    const secaoFinanceira = criarSecaoDetalhes("💰 Financeiro", [
+      {
+        titulo: "Valor total",
+        valor: formatarMoeda(valorTotal),
+      },
+      {
+        titulo: "Sinal pago",
+        valor: formatarMoeda(sinalPago),
+      },
+      {
+        titulo: "Valor restante",
+        valor: formatarMoeda(restante),
+      },
+      {
+        titulo: "Forma de pagamento",
+        valor: viagem.formaPagamento,
+      },
+    ]);
+
+    const secaoObservacoes = criarSecaoDetalhes("📝 Observações", [
+      {
+        titulo: "Informações",
+        valor: viagem.observacoes,
+      },
+    ]);
+
+    detalhes.append(
+      secaoDatas,
+      secaoCliente,
+      secaoTransporte,
+      secaoFinanceira,
+      secaoObservacoes,
+    );
+
+    cartao.appendChild(detalhes);
+
+    // Botão para mostrar ou esconder informações.
+
+    const botaoDetalhes = criarElemento(
+      "button",
+      "botao botao-contorno botao-detalhes",
+      "Ver todas as informações",
+    );
+
+    botaoDetalhes.type = "button";
+    botaoDetalhes.setAttribute("aria-expanded", "false");
+    botaoDetalhes.setAttribute("aria-controls", detalhes.id);
+
+    botaoDetalhes.addEventListener("click", () => {
+      const estaAberto = !detalhes.hidden;
+
+      detalhes.hidden = estaAberto;
+
+      if (estaAberto) {
+        botaoDetalhes.textContent = "Ver todas as informações";
+        botaoDetalhes.setAttribute("aria-expanded", "false");
+      } else {
+        botaoDetalhes.textContent = "Ocultar informações ▲";
+        botaoDetalhes.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    cartao.appendChild(botaoDetalhes);
+
+    // Botão independente para edição.
+
+    const editar = criarElemento(
+      "button",
+      "botao botao-contorno botao-editar",
+      "Editar viagem",
+    );
+
+    editar.type = "button";
+
+    editar.addEventListener("click", () => {
+      abrirFormulario(viagem);
+    });
+
+    cartao.appendChild(editar);
+
+    listaViagens.appendChild(cartao);
+  });
+};
+
+const carregarViagens = async () => {
+  botaoAtualizar.disabled = true;
+
+  mostrarAviso(avisoLista, "Carregando viagens...", "");
+
+  let carregou = false;
+
+  try {
+    const resposta = await chamarScript("listarViagens");
+
+    if (!resposta || !resposta.ok) {
+      tratarFalha(resposta, avisoLista);
+    } else {
+      viagensCarregadas = resposta.resultado.viagens || [];
+
+      renderizarViagens(viagensCarregadas);
+
+      mostrarAviso(
+        avisoLista,
+        viagensCarregadas.length + " viagem(ns) encontrada(s).",
+        "ok",
+      );
+
+      carregou = true;
+    }
+  } catch (erro) {
+    mostrarAviso(
+      avisoLista,
+      "Não consegui carregar a lista. Confira a implantação do Apps Script.",
+      "erro",
+    );
+  } finally {
+    botaoAtualizar.disabled = false;
+  }
+
+  return carregou;
+};
+
+const limparFormulario = () => {
+  formulario.reset();
+
+  document.getElementById("viagem-id").value = "";
+
+  document.getElementById("titulo-formulario").textContent = "Cadastrar viagem";
+
+  mostrarAviso(avisoFormulario, "", "");
+};
+
+const abrirFormulario = (viagem) => {
+  limparFormulario();
+
+  if (viagem) {
+    document.getElementById("titulo-formulario").textContent = "Editar viagem";
+
+    const campos = {
+      "viagem-id": "id",
+      "data-ida": "dataIda",
+      "data-volta": "dataVolta",
+      "horario-saida": "horarioSaida",
+      destino: "destino",
+      embarque: "embarque",
+      cliente: "cliente",
+      telefone: "telefone",
+      passageiros: "passageiros",
+      veiculo: "veiculo",
+      motorista: "motorista",
+      status: "status",
+      "valor-total": "valorTotal",
+      "sinal-pago": "sinalPago",
+      "forma-pagamento": "formaPagamento",
+      observacoes: "observacoes",
+    };
+
+    Object.keys(campos).forEach((id) => {
+      const elemento = document.getElementById(id);
+
+      const valorDoCampo = viagem[campos[id]];
+
+      if (valorDoCampo === undefined || valorDoCampo === null) {
+        elemento.value = "";
+      } else {
+        elemento.value = valorDoCampo;
+      }
+    });
+  }
+
+  secaoFormulario.hidden = false;
+
+  secaoFormulario.scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  });
+};
+
+const coletarDadosFormulario = () => ({
+  id: document.getElementById("viagem-id").value,
+  dataIda: document.getElementById("data-ida").value,
+  dataVolta: document.getElementById("data-volta").value,
+  horarioSaida: document.getElementById("horario-saida").value,
+  destino: document.getElementById("destino").value.trim(),
+  embarque: document.getElementById("embarque").value.trim(),
+  cliente: document.getElementById("cliente").value.trim(),
+  telefone: document.getElementById("telefone").value.trim(),
+  passageiros: document.getElementById("passageiros").value,
+  veiculo: document.getElementById("veiculo").value.trim(),
+  motorista: document.getElementById("motorista").value.trim(),
+  status: document.getElementById("status").value,
+  valorTotal: document.getElementById("valor-total").value,
+  sinalPago: document.getElementById("sinal-pago").value,
+  formaPagamento: document.getElementById("forma-pagamento").value.trim(),
+  observacoes: document.getElementById("observacoes").value.trim(),
+});
+
+const descreverConflitos = (conflitos) => {
+  return conflitos
+    .map((item) => {
+      return (
+        "• " +
+        item.cliente +
+        " — " +
+        item.destino +
+        " (" +
+        formatarData(item.dataIda) +
+        " a " +
+        formatarData(item.dataVolta) +
+        "): mesmo " +
+        item.motivo +
+        "."
+      );
+    })
+    .join("\n");
+};
+
+const enviarViagem = async (dados) => {
+  botaoSalvar.disabled = true;
+
+  mostrarAviso(avisoFormulario, "Salvando viagem...", "");
+
+  try {
+    const resposta = await chamarScript("salvarViagem", dados);
+
+    if (!resposta || !resposta.ok) {
+      tratarFalha(resposta, avisoFormulario);
+      return;
+    }
+
+    const resultado = resposta.resultado;
+
+    if (!resultado.salvo && resultado.conflitos && resultado.conflitos.length) {
+      const mensagem =
+        "Atenção: encontrei conflito(s) de agenda:\n\n" +
+        descreverConflitos(resultado.conflitos) +
+        "\n\nDeseja salvar mesmo assim?";
+
+      const confirmar = window.confirm(mensagem);
+
+      if (confirmar) {
+        dados.confirmarConflito = true;
+
+        await enviarViagem(dados);
+        return;
+      }
+
+      mostrarAviso(
+        avisoFormulario,
+        "A viagem não foi salva. Ajuste as datas, veículo ou motorista.",
+        "erro",
+      );
+      return;
+    }
+
+    limparFormulario();
+
+    secaoFormulario.hidden = true;
+
+    const listaAtualizada = await carregarViagens();
+
+    if (listaAtualizada) {
+      mostrarAviso(avisoLista, "Viagem salva com sucesso.", "ok");
+    }
+  } catch (erro) {
+    mostrarAviso(
+      avisoFormulario,
+      "Não consegui salvar. Verifique a conexão e tente novamente.",
+      "erro",
+    );
+  } finally {
+    botaoSalvar.disabled = false;
+  }
+};
+
 const mostrarPainel = (usuario) => {
   nomeUsuario.textContent = usuario.nome || "usuário";
   emailUsuario.textContent = usuario.email || "";
-  mostrarAviso(resultadoPing, "", "");
+
   telaLogin.hidden = true;
   telaPainel.hidden = false;
+
+  carregarViagens();
 };
 
 const mostrarLogin = () => {
   token = "";
+
   telaPainel.hidden = true;
   telaLogin.hidden = false;
 };
 
-// Depois do login, o script confirma se o e-mail está na lista permitida
 const verificarAcesso = async () => {
   mostrarAviso(avisoLogin, "Verificando acesso...", "");
 
@@ -90,15 +572,16 @@ const verificarAcesso = async () => {
 
     if (resposta && resposta.ok) {
       mostrarAviso(avisoLogin, "", "");
+
       mostrarPainel(resposta.resultado.usuario);
     } else {
-      const codigo = resposta ? resposta.erro : "";
-
       mostrarLogin();
-      mostrarAviso(avisoLogin, textoDoErro(codigo), "erro");
+
+      mostrarAviso(avisoLogin, textoDoErro(codigoDoErro(resposta)), "erro");
     }
   } catch (erro) {
     mostrarLogin();
+
     mostrarAviso(
       avisoLogin,
       "Não consegui falar com o script. Confira a URL do /exec.",
@@ -109,36 +592,8 @@ const verificarAcesso = async () => {
 
 const aoEntrar = (resposta) => {
   token = resposta.credential;
+
   verificarAcesso();
-};
-
-const testarPing = async () => {
-  botaoPing.disabled = true;
-  mostrarAviso(resultadoPing, "Testando...", "");
-
-  try {
-    const resposta = await chamarScript("ping");
-
-    if (resposta && resposta.ok) {
-      mostrarAviso(
-        resultadoPing,
-        "Conexão funcionando. Acesso liberado.",
-        "ok",
-      );
-    } else {
-      const codigo = resposta ? resposta.erro : "";
-
-      mostrarAviso(resultadoPing, textoDoErro(codigo), "erro");
-    }
-  } catch (erro) {
-    mostrarAviso(
-      resultadoPing,
-      "Não consegui falar com o script. Confira a URL do /exec.",
-      "erro",
-    );
-  }
-
-  botaoPing.disabled = false;
 };
 
 const sair = () => {
@@ -147,16 +602,18 @@ const sair = () => {
   }
 
   mostrarLogin();
+
   mostrarAviso(avisoLogin, "Você saiu.", "");
 };
 
 const iniciarGoogle = () => {
-  if (!configuracaoPreenchida()) {
+  if (!CONFIG.clientId || !CONFIG.urlScript) {
     mostrarAviso(
       avisoLogin,
-      "Falta preencher o ID do cliente e a URL do script em js/admin.js.",
+      "Falta preencher as configurações em js/admin.js.",
       "erro",
     );
+
     return;
   }
 
@@ -166,6 +623,7 @@ const iniciarGoogle = () => {
       "Não foi possível carregar o login do Google. Verifique a internet.",
       "erro",
     );
+
     return;
   }
 
@@ -183,6 +641,27 @@ const iniciarGoogle = () => {
   });
 };
 
-botaoPing.addEventListener("click", testarPing);
+formulario.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+
+  const dados = coletarDadosFormulario();
+
+  enviarViagem(dados);
+});
+
+botaoNovaViagem.addEventListener("click", () => {
+  abrirFormulario(null);
+});
+
+document
+  .getElementById("botao-cancelar-formulario")
+  .addEventListener("click", () => {
+    secaoFormulario.hidden = true;
+    limparFormulario();
+  });
+
+botaoAtualizar.addEventListener("click", carregarViagens);
+
 botaoSair.addEventListener("click", sair);
+
 window.addEventListener("load", iniciarGoogle);

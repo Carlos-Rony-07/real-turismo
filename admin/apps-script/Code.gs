@@ -1,13 +1,8 @@
 /* =========================================================
    REAL TURISMO — Painel administrativo
-   Google Apps Script (API do painel) — Etapa 1: login + planilha
-   ---------------------------------------------------------
-   NENHUM segredo fica neste arquivo. O que é configuração
-   (Client ID e e-mails permitidos) fica em:
-   Configurações do projeto > Propriedades do script
+   Google Apps Script — Etapas 1 a 3
    ========================================================= */
 
-/* ===== ESTRUTURA DA PLANILHA ===== */
 const ABAS = {
   Viagens: [
     "id",
@@ -35,14 +30,31 @@ const ABAS = {
   Configuracoes: ["tipo", "valor"],
 };
 
-// Colunas que devem ficar como TEXTO (a planilha não pode transformar em data/número)
+const STATUS_VALIDOS = ["Pendente", "Confirmada", "Concluída", "Cancelada"];
+
+const ERROS_DE_VALIDACAO = [
+  "campos_obrigatorios",
+  "datas_invalidas",
+  "status_invalido",
+  "valores_invalidos",
+  "dados_invalidos",
+  "viagem_nao_encontrada",
+];
+
 const COLUNAS_TEXTO = {
-  Viagens: ["id", "dataIda", "dataVolta", "horarioSaida", "telefone"],
+  Viagens: [
+    "id",
+    "dataIda",
+    "dataVolta",
+    "horarioSaida",
+    "telefone",
+    "criadoEm",
+    "atualizadoEm",
+  ],
   Clientes: ["id", "telefone"],
   Despesas: ["id", "viagemId", "data"],
 };
 
-// Opções iniciais (o seu pai pode editar direto na aba Configuracoes)
 const CONFIG_INICIAL = [
   ["veiculo", "Van Renault Master prata (15 lugares)"],
   ["veiculo", "Van Renault Master branca (15 lugares)"],
@@ -55,23 +67,16 @@ const CONFIG_INICIAL = [
   ["pagamento", "Transferência"],
 ];
 
-/* ===== PREPARAR A PLANILHA (rode UMA vez, pelo editor) =====
-   Obs.: as funções que o Google chama direto (prepararPlanilha, doGet e
-   doPost) usam "function" e não arrow function, para o Apps Script
-   reconhecê-las e listá-las no editor. */
 function prepararPlanilha() {
   const planilha = SpreadsheetApp.getActiveSpreadsheet();
 
   Object.keys(ABAS).forEach((nome) => {
     let aba = planilha.getSheetByName(nome);
-
     if (!aba) {
       aba = planilha.insertSheet(nome);
     }
 
     const colunas = ABAS[nome];
-
-    // Cabeçalho
     aba
       .getRange(1, 1, 1, colunas.length)
       .setValues([colunas])
@@ -80,9 +85,7 @@ function prepararPlanilha() {
       .setFontColor("#ffffff");
     aba.setFrozenRows(1);
 
-    // Colunas de texto
     const textos = COLUNAS_TEXTO[nome];
-
     if (textos) {
       textos.forEach((coluna) => {
         const posicao = colunas.indexOf(coluna) + 1;
@@ -91,26 +94,17 @@ function prepararPlanilha() {
     }
   });
 
-  // Opções iniciais, só se a aba ainda estiver vazia
   const config = planilha.getSheetByName("Configuracoes");
-
   if (config.getLastRow() < 2) {
-    config
-      .getRange(2, 1, CONFIG_INICIAL.length, 2)
-      .setValues(CONFIG_INICIAL);
+    config.getRange(2, 1, CONFIG_INICIAL.length, 2).setValues(CONFIG_INICIAL);
   }
 
-  // Remove a aba padrão vazia, se existir
   const padrao = planilha.getSheetByName("Página1");
-
   if (padrao && planilha.getSheets().length > 1) {
     planilha.deleteSheet(padrao);
   }
 }
 
-/* ===== LOGIN: CONFERE O TOKEN DO GOOGLE ===== */
-// Devolve { email, nome } se o token for válido E o e-mail estiver na lista.
-// Devolve null em qualquer outro caso.
 const verificarLogin = (token) => {
   if (!token || typeof token !== "string") {
     return null;
@@ -121,8 +115,6 @@ const verificarLogin = (token) => {
       encodeURIComponent(token),
     { muteHttpExceptions: true },
   );
-
-  // O Google recusa token falso ou vencido
   if (resposta.getResponseCode() !== 200) {
     return null;
   }
@@ -131,16 +123,9 @@ const verificarLogin = (token) => {
   const propriedades = PropertiesService.getScriptProperties();
   const clientId = propriedades.getProperty("CLIENT_ID");
   const lista = propriedades.getProperty("EMAILS_PERMITIDOS");
-
-  if (!clientId || !lista) {
+  if (!clientId || !lista || dados.aud !== clientId) {
     return null;
   }
-
-  // O token precisa ter sido emitido para o NOSSO site
-  if (dados.aud !== clientId) {
-    return null;
-  }
-
   if (String(dados.email_verified) !== "true") {
     return null;
   }
@@ -148,37 +133,248 @@ const verificarLogin = (token) => {
   const permitidos = lista
     .split(",")
     .map((email) => email.trim().toLowerCase());
-
   if (!permitidos.includes(String(dados.email).toLowerCase())) {
     return null;
   }
-
   return { email: dados.email, nome: dados.name };
 };
 
-/* ===== AÇÕES DO PAINEL ===== */
-// Cada etapa nova do painel acrescenta uma ação aqui.
-const ACOES = {
-  ping: (usuario) => {
-    return { usuario: usuario };
-  },
+const obterAbaViagens = () => {
+  const planilha = SpreadsheetApp.getActiveSpreadsheet();
+  const aba = planilha.getSheetByName("Viagens");
+  if (!aba) {
+    throw new Error("aba_viagens_nao_encontrada");
+  }
+  return aba;
 };
 
-/* ===== ENTRADA DA API ===== */
-const responderJson = (objeto) => {
-  return ContentService.createTextOutput(JSON.stringify(objeto)).setMimeType(
+const listarViagens = () => {
+  const aba = obterAbaViagens();
+  const ultimaLinha = aba.getLastRow();
+  if (ultimaLinha < 2) {
+    return [];
+  }
+
+  const valores = aba
+    .getRange(1, 1, ultimaLinha, ABAS.Viagens.length)
+    .getValues();
+  const cabecalhos = valores[0];
+  return valores
+    .slice(1)
+    .map((linha) => {
+      const viagem = {};
+      cabecalhos.forEach((coluna, indice) => {
+        let valor = linha[indice];
+        if (valor instanceof Date) {
+          let formato = "yyyy-MM-dd HH:mm:ss";
+          if (coluna === "dataIda" || coluna === "dataVolta") {
+            formato = "yyyy-MM-dd";
+          }
+          valor = Utilities.formatDate(
+            valor,
+            Session.getScriptTimeZone(),
+            formato,
+          );
+        }
+        viagem[coluna] = valor;
+      });
+      return viagem;
+    })
+    .reverse();
+};
+
+const normalizarTexto = (valor) =>
+  String(valor || "")
+    .trim()
+    .toLowerCase();
+
+const mesmoValor = (a, b) =>
+  normalizarTexto(a) !== "" && normalizarTexto(a) === normalizarTexto(b);
+
+const descreverMotivo = (novaViagem, existente) => {
+  const motivos = [];
+  if (mesmoValor(novaViagem.veiculo, existente.veiculo)) {
+    motivos.push("veículo");
+  }
+  if (mesmoValor(novaViagem.motorista, existente.motorista)) {
+    motivos.push("motorista");
+  }
+  return motivos.join(" e ");
+};
+
+const verificarConflitos = (novaViagem, viagens) => {
+  if (normalizarTexto(novaViagem.status) === "cancelada") {
+    return [];
+  }
+
+  const conflitos = viagens.filter((existente) => {
+    if (normalizarTexto(existente.status) === "cancelada") {
+      return false;
+    }
+    if (existente.id === novaViagem.id) {
+      return false;
+    }
+
+    const fimExistente = existente.dataVolta || existente.dataIda;
+    const datasCruzadas =
+      novaViagem.dataIda <= fimExistente &&
+      existente.dataIda <= novaViagem.dataVolta;
+
+    if (datasCruzadas && descreverMotivo(novaViagem, existente) !== "") {
+      return true;
+    }
+    return false;
+  });
+
+  return conflitos.map((viagem) => ({
+    id: viagem.id,
+    cliente: viagem.cliente,
+    destino: viagem.destino,
+    dataIda: viagem.dataIda,
+    dataVolta: viagem.dataVolta,
+    veiculo: viagem.veiculo,
+    motorista: viagem.motorista,
+    motivo: descreverMotivo(novaViagem, viagem),
+  }));
+};
+
+const validarViagem = (dados) => {
+  const obrigatorios = [
+    "dataIda",
+    "dataVolta",
+    "destino",
+    "cliente",
+    "veiculo",
+    "motorista",
+  ];
+  const faltando = obrigatorios.some(
+    (campo) => !String(dados[campo] || "").trim(),
+  );
+  if (faltando) {
+    throw new Error("campos_obrigatorios");
+  }
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(dados.dataIda) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(dados.dataVolta) ||
+    dados.dataVolta < dados.dataIda
+  ) {
+    throw new Error("datas_invalidas");
+  }
+
+  const status = String(dados.status || "Pendente");
+  if (!STATUS_VALIDOS.includes(status)) {
+    throw new Error("status_invalido");
+  }
+
+  const valorTotal = Number(dados.valorTotal || 0);
+  const sinalPago = Number(dados.sinalPago || 0);
+  if (
+    !Number.isFinite(valorTotal) ||
+    !Number.isFinite(sinalPago) ||
+    valorTotal < 0 ||
+    sinalPago < 0 ||
+    sinalPago > valorTotal
+  ) {
+    throw new Error("valores_invalidos");
+  }
+};
+
+const acharLinhaDaViagem = (aba, id) => {
+  const ultimaLinha = aba.getLastRow();
+  if (ultimaLinha < 2) {
+    return -1;
+  }
+  const ids = aba.getRange(2, 1, ultimaLinha - 1, 1).getValues();
+  const indice = ids.findIndex((item) => String(item[0]) === String(id));
+  if (indice < 0) {
+    return -1;
+  }
+  return indice + 2;
+};
+
+const gravarLinhaViagem = (aba, numeroLinha, linha) => {
+  const colunas = ABAS.Viagens;
+  COLUNAS_TEXTO.Viagens.forEach((coluna) => {
+    aba.getRange(numeroLinha, colunas.indexOf(coluna) + 1).setNumberFormat("@");
+  });
+  aba.getRange(numeroLinha, 1, 1, colunas.length).setValues([linha]);
+};
+
+const salvarViagem = (dados) => {
+  if (!dados || typeof dados !== "object") {
+    throw new Error("dados_invalidos");
+  }
+  validarViagem(dados);
+
+  const bloqueio = LockService.getScriptLock();
+  bloqueio.waitLock(30000);
+  try {
+    const aba = obterAbaViagens();
+    const viagens = listarViagens();
+    const conflitos = verificarConflitos(dados, viagens);
+
+    if (conflitos.length > 0 && dados.confirmarConflito !== true) {
+      return { salvo: false, conflitos: conflitos };
+    }
+
+    const agora = new Date();
+    const viagem = {};
+    ABAS.Viagens.forEach((coluna) => {
+      viagem[coluna] = "";
+      if (dados[coluna] !== undefined && dados[coluna] !== null) {
+        viagem[coluna] = dados[coluna];
+      }
+    });
+
+    let numeroLinha = -1;
+    if (!viagem.id) {
+      viagem.id = Utilities.getUuid();
+      viagem.criadoEm = agora.toISOString();
+      numeroLinha = Math.max(aba.getLastRow(), 1) + 1;
+    } else {
+      const existente = viagens.find((item) => item.id === viagem.id);
+      if (!existente) {
+        throw new Error("viagem_nao_encontrada");
+      }
+      viagem.criadoEm = existente.criadoEm;
+      numeroLinha = acharLinhaDaViagem(aba, viagem.id);
+      if (numeroLinha < 2) {
+        throw new Error("viagem_nao_encontrada");
+      }
+    }
+
+    viagem.status = viagem.status || "Pendente";
+    const valorTotal = Number(viagem.valorTotal) || 0;
+    const sinalPago = Number(viagem.sinalPago) || 0;
+    viagem.valorRestante = Math.max(0, valorTotal - sinalPago);
+    viagem.atualizadoEm = agora.toISOString();
+
+    const linha = ABAS.Viagens.map((coluna) => viagem[coluna]);
+    gravarLinhaViagem(aba, numeroLinha, linha);
+
+    return { salvo: true, viagem: viagem, conflitos: conflitos };
+  } finally {
+    bloqueio.releaseLock();
+  }
+};
+
+const ACOES = {
+  ping: (usuario) => ({ usuario: usuario }),
+  listarViagens: () => ({ viagens: listarViagens() }),
+  salvarViagem: (usuario, dados) => salvarViagem(dados),
+};
+
+const responderJson = (objeto) =>
+  ContentService.createTextOutput(JSON.stringify(objeto)).setMimeType(
     ContentService.MimeType.JSON,
   );
-};
 
-// Abrir o endereço no navegador só mostra que o serviço está no ar (sem dados)
 function doGet() {
   return responderJson({ ok: true, servico: "Real Turismo - painel" });
 }
 
 function doPost(evento) {
   let pedido = null;
-
   try {
     pedido = JSON.parse(evento.postData.contents);
   } catch (erro) {
@@ -186,21 +382,23 @@ function doPost(evento) {
   }
 
   const usuario = verificarLogin(pedido.token);
-
   if (!usuario) {
     return responderJson({ ok: false, erro: "nao_autorizado" });
   }
 
-  const acao = ACOES[pedido.acao];
-
-  if (!acao) {
+  const acaoExiste = Object.prototype.hasOwnProperty.call(ACOES, pedido.acao);
+  if (!acaoExiste) {
     return responderJson({ ok: false, erro: "acao_desconhecida" });
   }
 
   try {
-    const resultado = acao(usuario, pedido.dados);
+    const resultado = ACOES[pedido.acao](usuario, pedido.dados || {});
     return responderJson({ ok: true, resultado: resultado });
   } catch (erro) {
+    if (ERROS_DE_VALIDACAO.includes(erro.message)) {
+      return responderJson({ ok: false, erro: erro.message });
+    }
+    console.error(erro);
     return responderJson({ ok: false, erro: "erro_interno" });
   }
 }

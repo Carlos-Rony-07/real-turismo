@@ -6,54 +6,84 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#0B2A66" />
     <title>Painel | Real Turismo</title>
-
     <link rel="icon" href="img/image.png" type="image/png" />
-
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
-    />
-
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" />
     <link rel="stylesheet" href="css/admin.css" />
   </head>
   <body>
-    <main class="painel">
+    <main class="painel painel-amplo">
       <h1 class="painel-titulo">Painel Real Turismo</h1>
-
       <section id="tela-login" class="cartao">
-        <p class="cartao-texto">
-          Entre com a conta Google autorizada para acessar a agenda.
-        </p>
+        <p class="cartao-texto">Entre com a conta Google autorizada para acessar a agenda.</p>
         <div id="botao-google" class="botao-google"></div>
         <p id="aviso-login" class="aviso" role="status" aria-live="polite"></p>
       </section>
 
       <section id="tela-painel" class="cartao" hidden>
-        <p class="cartao-texto">
-          Você entrou como <strong id="nome-usuario"></strong>
-        </p>
-        <p id="email-usuario" class="cartao-email"></p>
+        <div class="cabecalho-painel">
+          <div>
+            <p class="cartao-texto">Você entrou como <strong id="nome-usuario"></strong></p>
+            <p id="email-usuario" class="cartao-email"></p>
+          </div>
+          <button type="button" id="botao-sair" class="botao botao-contorno botao-sair">Sair</button>
+        </div>
 
-        <button type="button" id="botao-ping" class="botao">
-          Testar conexão
-        </button>
-        <button type="button" id="botao-sair" class="botao botao-contorno">
-          Sair
-        </button>
+        <div class="barra-acoes">
+          <h2>Viagens</h2>
+          <button type="button" id="botao-nova-viagem" class="botao botao-novo">+ Nova viagem</button>
+        </div>
 
-        <p
-          id="resultado-ping"
-          class="aviso"
-          role="status"
-          aria-live="polite"
-        ></p>
+        <section id="secao-formulario" class="subcartao" hidden>
+          <h2 id="titulo-formulario">Cadastrar viagem</h2>
+          <form id="form-viagem">
+            <input type="hidden" id="viagem-id" />
+            <div class="grade-formulario">
+              <label>Data de ida *<input type="date" id="data-ida" required /></label>
+              <label>Data de volta *<input type="date" id="data-volta" required /></label>
+              <label>Horário de saída<input type="time" id="horario-saida" /></label>
+              <label>Destino *<input type="text" id="destino" maxlength="120" required /></label>
+              <label>Local de embarque<input type="text" id="embarque" maxlength="160" /></label>
+              <label>Cliente *<input type="text" id="cliente" maxlength="120" required /></label>
+              <label>Telefone<input type="tel" id="telefone" maxlength="30" /></label>
+              <label>Quantidade de passageiros<input type="number" id="passageiros" min="1" step="1" /></label>
+              <label>Veículo *<input type="text" id="veiculo" maxlength="120" required list="lista-veiculos" /></label>
+              <datalist id="lista-veiculos">
+                <option value="Van Renault Master prata (15 lugares)"></option>
+                <option value="Van Renault Master branca (15 lugares)"></option>
+                <option value="Van Mercedes Sprinter prata (20 lugares)"></option>
+                <option value="Van Mercedes Sprinter branca (20 lugares)"></option>
+                <option value="Ônibus (50 lugares)"></option>
+              </datalist>
+              <label>Motorista *<input type="text" id="motorista" maxlength="120" required /></label>
+              <label>Status
+                <select id="status">
+                  <option value="Pendente">Pendente</option>
+                  <option value="Confirmada">Confirmada</option>
+                  <option value="Concluída">Concluída</option>
+                  <option value="Cancelada">Cancelada</option>
+                </select>
+              </label>
+              <label>Valor total (R$)<input type="number" id="valor-total" min="0" step="0.01" /></label>
+              <label>Sinal pago (R$)<input type="number" id="sinal-pago" min="0" step="0.01" /></label>
+              <label>Forma de pagamento<input type="text" id="forma-pagamento" maxlength="60" /></label>
+              <label class="campo-largo">Observações<textarea id="observacoes" rows="3" maxlength="1000"></textarea></label>
+            </div>
+            <div class="acoes-formulario">
+              <button type="submit" id="botao-salvar" class="botao">Salvar viagem</button>
+              <button type="button" id="botao-cancelar-formulario" class="botao botao-contorno">Cancelar</button>
+            </div>
+            <p id="aviso-formulario" class="aviso" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <p id="aviso-lista" class="aviso" role="status" aria-live="polite"></p>
+        <div id="lista-viagens" class="lista-viagens"></div>
+        <button type="button" id="botao-atualizar" class="botao botao-contorno">Atualizar lista</button>
       </section>
-
       <a class="voltar" href="index.html">Voltar ao site</a>
     </main>
-
     <script src="js/admin.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </body>

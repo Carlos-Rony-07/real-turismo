@@ -1,6 +1,6 @@
 /* =========================================================
    REAL TURISMO — Painel administrativo
-   Google Apps Script — Viagens e despesas
+   Google Apps Script — Viagens, status e despesas
    ========================================================= */
 
 const ABAS = {
@@ -360,6 +360,58 @@ const salvarViagem = (dados) => {
   }
 };
 
+const mudarStatus = (dados) => {
+  if (!dados || !dados.id) {
+    throw new Error("viagem_nao_encontrada");
+  }
+  if (!STATUS_VALIDOS.includes(dados.status)) {
+    throw new Error("status_invalido");
+  }
+
+  const bloqueio = LockService.getScriptLock();
+  bloqueio.waitLock(30000);
+  try {
+    const aba = obterAbaViagens();
+    const viagens = listarViagens();
+    const existente = viagens.find(
+      (item) => String(item.id) === String(dados.id),
+    );
+    if (!existente) {
+      throw new Error("viagem_nao_encontrada");
+    }
+
+    const atualizada = Object.assign({}, existente, { status: dados.status });
+
+    // Só reativar uma viagem cancelada pode criar conflito de agenda.
+    const reativando =
+      normalizarTexto(existente.status) === "cancelada" &&
+      normalizarTexto(dados.status) !== "cancelada";
+    if (reativando) {
+      const conflitos = verificarConflitos(atualizada, viagens);
+      if (conflitos.length > 0 && dados.confirmarConflito !== true) {
+        return { salvo: false, conflitos: conflitos };
+      }
+    }
+
+    const numeroLinha = acharLinhaDaViagem(aba, dados.id);
+    if (numeroLinha < 2) {
+      throw new Error("viagem_nao_encontrada");
+    }
+
+    atualizada.atualizadoEm = new Date().toISOString();
+    aba
+      .getRange(numeroLinha, ABAS.Viagens.indexOf("status") + 1)
+      .setValue(atualizada.status);
+    aba
+      .getRange(numeroLinha, ABAS.Viagens.indexOf("atualizadoEm") + 1)
+      .setValue(atualizada.atualizadoEm);
+
+    return { salvo: true, viagem: atualizada };
+  } finally {
+    bloqueio.releaseLock();
+  }
+};
+
 const obterAbaDespesas = () => {
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Despesas");
   if (!aba) {
@@ -470,6 +522,7 @@ const ACOES = {
   ping: (usuario) => ({ usuario: usuario }),
   listarViagens: () => ({ viagens: listarViagens() }),
   salvarViagem: (usuario, dados) => salvarViagem(dados),
+  mudarStatus: (usuario, dados) => mudarStatus(dados),
 };
 
 const responderJson = (objeto) =>

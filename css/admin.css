@@ -575,12 +575,13 @@ legend {
 /* ABAS, CABEÇALHO E VALORES NO CELULAR */
 .abas {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin: 16px 0;
 }
 .abas .botao {
   margin: 0;
+  padding: 10px 4px;
 }
 .abas .botao[aria-pressed="true"] {
   color: var(--branco);
@@ -611,4 +612,192 @@ legend {
 }
 #resumo-mes {
   margin-top: 8px;
+}
+
+/* ORDENAR, STATUS E WHATSAPP NO CARTÃO */
+@media (max-width: 380px) {
+  .abas .botao {
+    font-size: 0.9rem;
+  }
+}
+.acoes-cartao {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.acoes-cartao .botao {
+  margin: 0;
+}
+.botao-whatsapp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--branco);
+  text-align: center;
+  text-decoration: none;
+  background: var(--verde);
+  border-color: var(--verde);
+}
+.botao-whatsapp:hover {
+  background: #07521f;
+}
+.aviso-telefone {
+  margin: 0;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+/* CALENDÁRIO */
+.calendario-barra {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.calendario-barra h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  text-align: center;
+  color: var(--azul-marinho);
+}
+.calendario-barra .botao {
+  width: 56px;
+  margin: 0;
+  padding: 0;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.botao-hoje {
+  max-width: 220px;
+}
+.calendario-semana,
+.calendario-grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.calendario-semana span {
+  padding: 4px 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--texto-suave);
+}
+.dia-calendario {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 62px;
+  padding: 6px 2px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--texto);
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.dia-calendario.dia-com-viagem {
+  background: #e8eef8;
+  border-color: #8aa0c4;
+}
+.dia-calendario.dia-conflito {
+  background: #fde0e4;
+  border: 2px solid var(--vermelho);
+}
+.dia-calendario.dia-selecionado {
+  box-shadow: 0 0 0 3px var(--azul-marinho);
+}
+.dia-calendario:focus-visible {
+  outline: 4px solid var(--amarelo);
+  outline-offset: 2px;
+}
+.dia-hoje .dia-numero {
+  min-width: 28px;
+  padding: 0 6px;
+  line-height: 28px;
+  color: var(--branco);
+  background: var(--azul-marinho);
+  border-radius: 999px;
+}
+.dia-numero {
+  line-height: 28px;
+}
+.dia-pontos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+}
+.ponto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  vertical-align: middle;
+  background: var(--branco);
+  border: 1px solid var(--azul-marinho);
+  border-radius: 50%;
+}
+.ponto[data-status="Pendente"] {
+  background: var(--amarelo);
+}
+.ponto[data-status="Confirmada"] {
+  background: #1f5fbf;
+}
+.ponto[data-status="Concluída"] {
+  background: var(--verde);
+}
+.mais-pontos {
+  font-size: 0.8rem;
+  line-height: 10px;
+}
+.dia-alerta,
+.legenda-alerta {
+  font-weight: 700;
+  color: var(--vermelho);
+}
+.dia-alerta {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 14px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.nota-calendario {
+  margin: 0 0 8px;
+  color: var(--texto-suave);
+}
+@media (min-width: 680px) {
+  .filtros-tres {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+  .calendario-grade,
+  .calendario-semana {
+    gap: 6px;
+  }
+  .dia-calendario {
+    align-items: flex-start;
+    min-height: 84px;
+    padding: 8px;
+  }
+  .dia-pontos {
+    justify-content: flex-start;
+  }
+  .dia-alerta {
+    top: 6px;
+    right: 8px;
+    font-size: 1rem;
+  }
 }

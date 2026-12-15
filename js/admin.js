@@ -1,6 +1,6 @@
 /* =========================================================
    REAL TURISMO — admin.js
-   Cadastro, listagem, filtros e aviso de conflito de viagens
+   Cadastro, listagem, ordenação, filtros e aviso de conflito de viagens
    ========================================================= */
 
 const CONFIG = {
@@ -359,6 +359,9 @@ const renderizarViagens = (viagens) => {
 
     cartao.appendChild(editar);
 
+    // Status e WhatsApp (js/acoes-viagem.js).
+    adicionarAcoesViagem(cartao, viagem);
+
     listaViagens.appendChild(cartao);
   });
 };
@@ -378,9 +381,9 @@ const carregarViagens = async () => {
     } else {
       viagensCarregadas = resposta.resultado.viagens || [];
 
-      renderizarViagens(viagensCarregadas);
+      atualizarLista();
       mostrarIndicadores(viagensCarregadas);
-      filtrarViagens();
+      desenharCalendario();
 
       mostrarAviso(
         avisoLista,
@@ -594,6 +597,47 @@ const filtrarViagens = () => {
   });
 };
 
+const horaParaOrdenar = (viagem) => String(viagem.horarioSaida || "");
+
+const compararPorIda = (a, b) => {
+  const porData = String(a.dataIda).localeCompare(String(b.dataIda));
+  if (porData !== 0) {
+    return porData;
+  }
+  return horaParaOrdenar(a).localeCompare(horaParaOrdenar(b));
+};
+
+// "proximas": o que ainda vai acontecer, da data mais perto para a mais longe;
+// depois o que já passou, da mais recente para a mais antiga.
+const ordenarViagens = (viagens, modo) => {
+  const copia = viagens.slice();
+
+  if (modo === "antigas") {
+    return copia.sort(compararPorIda);
+  }
+  if (modo === "recentes") {
+    return copia.sort((a, b) => compararPorIda(b, a));
+  }
+
+  const hoje = new Date().toLocaleDateString("sv-SE");
+  const aindaVaiAcontecer = (viagem) =>
+    viagem.status !== "Concluída" &&
+    viagem.status !== "Cancelada" &&
+    String(viagem.dataVolta || viagem.dataIda) >= hoje;
+
+  const proximas = copia.filter(aindaVaiAcontecer).sort(compararPorIda);
+  const outras = copia
+    .filter((viagem) => !aindaVaiAcontecer(viagem))
+    .sort((a, b) => compararPorIda(b, a));
+
+  return proximas.concat(outras);
+};
+
+const atualizarLista = () => {
+  renderizarViagens(ordenarViagens(viagensCarregadas, campo("ordenar").value));
+  filtrarViagens();
+};
+
 const enviarViagem = async (dados) => {
   botaoSalvar.disabled = true;
   limparConflito();
@@ -763,6 +807,7 @@ botaoSair.addEventListener("click", sair);
 
 campo("busca").addEventListener("input", filtrarViagens);
 campo("filtro-status").addEventListener("change", filtrarViagens);
+campo("ordenar").addEventListener("change", atualizarLista);
 campo("valor-total").addEventListener("input", atualizarRestante);
 campo("sinal-pago").addEventListener("input", atualizarRestante);
 formulario.addEventListener("input", (evento) => {

@@ -65,6 +65,14 @@
           >
             Despesas
           </button>
+          <button
+            type="button"
+            id="botao-aba-calendario"
+            class="botao botao-contorno"
+            aria-pressed="false"
+          >
+            Calendário
+          </button>
         </nav>
 
         <div id="aba-viagens">
@@ -245,7 +253,7 @@
             </form>
           </section>
 
-          <div class="filtros">
+          <div class="filtros filtros-tres">
             <label
               >Buscar<input
                 type="search"
@@ -259,6 +267,13 @@
                 <option>Confirmada</option>
                 <option>Concluída</option>
                 <option>Cancelada</option>
+              </select></label
+            >
+            <label
+              >Ordenar<select id="ordenar">
+                <option value="proximas">Próximas primeiro</option>
+                <option value="recentes">Mais recentes primeiro</option>
+                <option value="antigas">Mais antigas primeiro</option>
               </select></label
             >
           </div>
@@ -345,6 +360,64 @@
           <div id="resumo-mes" class="indicadores"></div>
           <div id="lista-despesas" class="lista-viagens"></div>
         </div>
+
+        <div id="aba-calendario" hidden>
+          <h1>Calendário</h1>
+          <div class="calendario-barra">
+            <button
+              type="button"
+              id="botao-mes-anterior"
+              class="botao botao-contorno botao-seta"
+              aria-label="Mês anterior"
+            >
+              ‹
+            </button>
+            <h2 id="titulo-mes" aria-live="polite"></h2>
+            <button
+              type="button"
+              id="botao-mes-seguinte"
+              class="botao botao-contorno botao-seta"
+              aria-label="Próximo mês"
+            >
+              ›
+            </button>
+          </div>
+          <button
+            type="button"
+            id="botao-hoje"
+            class="botao botao-contorno botao-hoje"
+          >
+            Ir para hoje
+          </button>
+          <div class="calendario-semana" aria-hidden="true">
+            <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span
+            ><span>Qui</span><span>Sex</span><span>Sáb</span>
+          </div>
+          <div id="grade-calendario" class="calendario-grade"></div>
+          <ul class="legenda" aria-label="Legenda do calendário">
+            <li><span class="ponto" data-status="Pendente"></span> Pendente</li>
+            <li>
+              <span class="ponto" data-status="Confirmada"></span> Confirmada
+            </li>
+            <li>
+              <span class="ponto" data-status="Concluída"></span> Concluída
+            </li>
+            <li>
+              <span class="legenda-alerta">⚠</span> Veículo ou motorista
+              repetido
+            </li>
+          </ul>
+          <p class="nota-calendario">
+            Viagens canceladas não aparecem no calendário.
+          </p>
+          <section class="subcartao" aria-labelledby="titulo-dia">
+            <h2 id="titulo-dia"></h2>
+            <p id="alerta-dia" class="alerta-conflito" role="alert" hidden>
+              ⚠ Neste dia há viagens usando o mesmo veículo ou motorista.
+            </p>
+            <div id="lista-dia" class="lista-viagens"></div>
+          </section>
+        </div>
       </section>
       <a class="voltar" href="index.html">Voltar ao site</a>
     </main>
@@ -352,8 +425,8 @@
       <h2 id="titulo-conflito">⚠ Atenção: agenda ocupada</h2>
       <form method="dialog" class="modal-corpo">
         <p>
-          <strong>A viagem ainda NÃO foi salva.</strong> Estas viagens usam o
-          mesmo veículo ou motorista em datas que se cruzam:
+          <strong>Nada foi salvo ainda.</strong> Estas viagens usam o mesmo
+          veículo ou motorista em datas que se cruzam:
         </p>
         <div id="lista-conflitos"></div>
         <button class="botao" value="voltar" autofocus>
@@ -366,6 +439,8 @@
     </dialog>
     <script src="js/admin.js"></script>
     <script src="js/despesas.js"></script>
+    <script src="js/acoes-viagem.js"></script>
+    <script src="js/calendario.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </body>
 </html>

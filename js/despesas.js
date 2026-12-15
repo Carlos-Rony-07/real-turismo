@@ -182,8 +182,10 @@ const carregarDespesas = async () => {
   }
 };
 
+const ABAS_DO_PAINEL = ["viagens", "despesas", "calendario"];
+
 const abrirAba = (nome) => {
-  ["viagens", "despesas"].forEach((aba) => {
+  ABAS_DO_PAINEL.forEach((aba) => {
     campo("aba-" + aba).hidden = aba !== nome;
     campo("botao-aba-" + aba).setAttribute("aria-pressed", aba === nome);
   });
@@ -191,6 +193,9 @@ const abrirAba = (nome) => {
   if (nome === "despesas") {
     preencherViagens();
     carregarDespesas();
+  }
+  if (nome === "calendario") {
+    desenharCalendario();
   }
 };
 

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0B2A66" />
+    <title>Painel | Real Turismo</title>
+
+    <link rel="icon" href="img/image.png" type="image/png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+    />
+
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body>
+    <main class="painel">
+      <h1 class="painel-titulo">Painel Real Turismo</h1>
+
+      <section id="tela-login" class="cartao">
+        <p class="cartao-texto">
+          Entre com a conta Google autorizada para acessar a agenda.
+        </p>
+        <div id="botao-google" class="botao-google"></div>
+        <p id="aviso-login" class="aviso" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="tela-painel" class="cartao" hidden>
+        <p class="cartao-texto">
+          Você entrou como <strong id="nome-usuario"></strong>
+        </p>
+        <p id="email-usuario" class="cartao-email"></p>
+
+        <button type="button" id="botao-ping" class="botao">
+          Testar conexão
+        </button>
+        <button type="button" id="botao-sair" class="botao botao-contorno">
+          Sair
+        </button>
+
+        <p
+          id="resultado-ping"
+          class="aviso"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <a class="voltar" href="index.html">Voltar ao site</a>
+    </main>
+
+    <script src="js/admin.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </body>
+</html>

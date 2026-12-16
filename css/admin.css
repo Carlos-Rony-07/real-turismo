@@ -575,7 +575,7 @@ legend {
 /* ABAS, CABEÇALHO E VALORES NO CELULAR */
 .abas {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin: 16px 0;
 }
@@ -586,6 +586,11 @@ legend {
 .abas .botao[aria-pressed="true"] {
   color: var(--branco);
   background: var(--azul-marinho);
+}
+@media (min-width: 640px) {
+  .abas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .cabecalho-painel {
   flex-direction: row;
@@ -800,4 +805,36 @@ legend {
     right: 8px;
     font-size: 1rem;
   }
+}
+
+/* CLIENTES */
+.telefone-cliente {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--azul-marinho);
+}
+.resumo-cliente {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+.historico-cliente {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.historico-item {
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--fundo-claro);
+}
+.historico-item p {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.historico-item .botao {
+  margin-top: 4px;
 }

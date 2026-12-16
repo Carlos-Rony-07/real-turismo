@@ -73,6 +73,14 @@
           >
             Calendário
           </button>
+          <button
+            type="button"
+            id="botao-aba-clientes"
+            class="botao botao-contorno"
+            aria-pressed="false"
+          >
+            Clientes
+          </button>
         </nav>
 
         <div id="aba-viagens">
@@ -144,7 +152,10 @@
                       id="cliente"
                       maxlength="120"
                       required
+                      list="lista-clientes"
+                      autocomplete="off"
                   /></label>
+                  <datalist id="lista-clientes"></datalist>
                   <label
                     >Telefone<input type="tel" id="telefone" maxlength="30"
                   /></label>
@@ -156,6 +167,12 @@
                       step="1"
                   /></label>
                 </div>
+                <p
+                  id="aviso-cliente"
+                  class="aviso"
+                  role="status"
+                  aria-live="polite"
+                ></p>
               </fieldset>
               <fieldset>
                 <legend>3. Transporte</legend>
@@ -424,6 +441,82 @@
             <div id="lista-dia" class="lista-viagens"></div>
           </section>
         </div>
+
+        <div id="aba-clientes" hidden>
+          <div class="barra-acoes">
+            <h1>Clientes</h1>
+            <button
+              type="button"
+              id="botao-novo-cliente"
+              class="botao botao-novo"
+            >
+              + Novo cliente
+            </button>
+          </div>
+          <p class="nota-calendario">
+            Os clientes são cadastrados sozinhos quando você salva uma viagem. O
+            nome é a identificação: “José Silva” e “jose silva” contam como a
+            mesma pessoa.
+          </p>
+
+          <form id="form-cliente" class="subcartao" hidden>
+            <h2 id="titulo-cliente">Editar cliente</h2>
+            <div class="grade-formulario">
+              <label
+                >Nome *<input
+                  type="text"
+                  id="cliente-nome"
+                  maxlength="120"
+                  required
+              /></label>
+              <label
+                >Telefone<input type="tel" id="cliente-telefone" maxlength="30"
+              /></label>
+              <label class="campo-largo"
+                >Observações<textarea
+                  id="cliente-observacoes"
+                  rows="3"
+                  maxlength="1000"
+                ></textarea>
+              </label>
+            </div>
+            <div class="acoes-formulario">
+              <button type="submit" id="botao-salvar-cliente" class="botao">
+                Salvar cliente
+              </button>
+              <button
+                type="button"
+                id="botao-cancelar-cliente"
+                class="botao botao-contorno"
+              >
+                Cancelar
+              </button>
+            </div>
+            <p
+              id="aviso-form-cliente"
+              class="aviso"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </form>
+
+          <div id="resumo-clientes" class="indicadores"></div>
+          <div class="filtros">
+            <label
+              >Buscar<input
+                type="search"
+                id="busca-cliente"
+                placeholder="Nome ou telefone"
+            /></label>
+          </div>
+          <p
+            id="aviso-clientes"
+            class="aviso"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <div id="lista-clientes-tela" class="lista-viagens"></div>
+        </div>
       </section>
       <a class="voltar" href="index.html">Voltar ao site</a>
     </main>
@@ -447,6 +540,7 @@
     <script src="js/despesas.js"></script>
     <script src="js/acoes-viagem.js"></script>
     <script src="js/calendario.js"></script>
+    <script src="js/clientes.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </body>
 </html>

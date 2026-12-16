@@ -182,7 +182,7 @@ const carregarDespesas = async () => {
   }
 };
 
-const ABAS_DO_PAINEL = ["viagens", "despesas", "calendario"];
+const ABAS_DO_PAINEL = ["viagens", "despesas", "calendario", "clientes"];
 
 const abrirAba = (nome) => {
   ABAS_DO_PAINEL.forEach((aba) => {
@@ -196,6 +196,9 @@ const abrirAba = (nome) => {
   }
   if (nome === "calendario") {
     desenharCalendario();
+  }
+  if (nome === "clientes") {
+    atualizarClientes();
   }
 };
 

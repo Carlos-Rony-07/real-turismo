@@ -1,6 +1,7 @@
 /* =========================================================
    REAL TURISMO — admin.js
    Cadastro, listagem, ordenação, filtros, aviso de conflito e sugestões da planilha
+   (clientes: js/clientes.js)
    ========================================================= */
 
 const CONFIG = {
@@ -384,6 +385,7 @@ const carregarViagens = async () => {
       atualizarLista();
       mostrarIndicadores(viagensCarregadas);
       desenharCalendario();
+      atualizarClientes();
 
       mostrarAviso(
         avisoLista,
@@ -726,6 +728,7 @@ const mostrarPainel = (usuario) => {
 
   carregarViagens();
   carregarConfiguracoes();
+  carregarClientes();
 };
 
 const mostrarLogin = () => {

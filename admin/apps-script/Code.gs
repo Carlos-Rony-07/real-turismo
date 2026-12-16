@@ -58,7 +58,8 @@ const COLUNAS_TEXTO = {
 };
 
 const CONFIG_INICIAL = [
-  ["veiculo", "Van Renault Master prata (15 lugares)"],
+  ["veiculo", "Van Renault Master prata 01"],
+  ["veiculo", "Van Renault Master prata 02"],
   ["veiculo", "Van Renault Master branca (15 lugares)"],
   ["veiculo", "Van Mercedes Sprinter prata (20 lugares)"],
   ["veiculo", "Van Mercedes Sprinter branca (20 lugares)"],
@@ -105,6 +106,68 @@ function prepararPlanilha() {
   if (padrao && planilha.getSheets().length > 1) {
     planilha.deleteSheet(padrao);
   }
+}
+
+// Rodar UMA vez no editor do Apps Script (botão Executar). Pode rodar de novo sem problema.
+// Renomeia a van Master prata antiga para "01", cria a "02" na aba Configuracoes
+// e troca o nome nas viagens já salvas, para a regra de conflito continuar valendo.
+function atualizarNomesDasVansMaster() {
+  const antigo = "van renault master prata (15 lugares)";
+  const nome01 = "Van Renault Master prata 01";
+  const nome02 = "Van Renault Master prata 02";
+  const planilha = SpreadsheetApp.getActiveSpreadsheet();
+  const resumo = { configuracoes: 0, viagens: 0, criouVan02: false };
+
+  const config = planilha.getSheetByName("Configuracoes");
+  if (config && config.getLastRow() >= 2) {
+    const valores = config
+      .getRange(2, 1, config.getLastRow() - 1, 2)
+      .getValues();
+    let linha01 = -1;
+    let tem02 = false;
+
+    valores.forEach((linha, indice) => {
+      const ehVeiculo = String(linha[0]).trim().toLowerCase() === "veiculo";
+      const texto = String(linha[1]).trim().toLowerCase();
+      if (ehVeiculo && texto === antigo) {
+        config.getRange(indice + 2, 2).setValue(nome01);
+        resumo.configuracoes += 1;
+        linha01 = indice + 2;
+      }
+      if (ehVeiculo && texto === nome01.toLowerCase()) {
+        linha01 = indice + 2;
+      }
+      if (ehVeiculo && texto === nome02.toLowerCase()) {
+        tem02 = true;
+      }
+    });
+
+    if (!tem02) {
+      if (linha01 < 0) {
+        linha01 = config.getLastRow();
+      }
+      config.insertRowAfter(linha01);
+      config.getRange(linha01 + 1, 1, 1, 2).setValues([["veiculo", nome02]]);
+      resumo.criouVan02 = true;
+    }
+  }
+
+  const viagens = planilha.getSheetByName("Viagens");
+  if (viagens && viagens.getLastRow() >= 2) {
+    const coluna = ABAS.Viagens.indexOf("veiculo") + 1;
+    const intervalo = viagens.getRange(2, coluna, viagens.getLastRow() - 1, 1);
+    const novos = intervalo.getValues().map((linha) => {
+      if (String(linha[0]).trim().toLowerCase() === antigo) {
+        resumo.viagens += 1;
+        return [nome01];
+      }
+      return [linha[0]];
+    });
+    intervalo.setValues(novos);
+  }
+
+  console.log(JSON.stringify(resumo));
+  return resumo;
 }
 
 const verificarLogin = (token) => {
@@ -515,7 +578,37 @@ const excluirDespesa = (dados) => {
   }
 };
 
+const listarConfiguracoes = () => {
+  const resultado = { veiculos: [], pagamentos: [] };
+  const aba =
+    SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Configuracoes");
+  if (!aba || aba.getLastRow() < 2) {
+    return resultado;
+  }
+
+  const chaves = {
+    veiculo: "veiculos",
+    pagamento: "pagamentos",
+  };
+  aba
+    .getRange(2, 1, aba.getLastRow() - 1, 2)
+    .getValues()
+    .forEach((linha) => {
+      const tipo = normalizarTexto(linha[0]);
+      const valor = String(linha[1] || "").trim();
+      if (!valor || !Object.prototype.hasOwnProperty.call(chaves, tipo)) {
+        return;
+      }
+      const lista = resultado[chaves[tipo]];
+      if (!lista.includes(valor)) {
+        lista.push(valor);
+      }
+    });
+  return resultado;
+};
+
 const ACOES = {
+  listarConfiguracoes: () => listarConfiguracoes(),
   listarDespesas: () => ({ despesas: listarDespesas() }),
   salvarDespesa: (usuario, dados) => salvarDespesa(dados),
   excluirDespesa: (usuario, dados) => excluirDespesa(dados),

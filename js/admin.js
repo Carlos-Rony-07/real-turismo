@@ -1,6 +1,6 @@
 /* =========================================================
    REAL TURISMO — admin.js
-   Cadastro, listagem, ordenação, filtros e aviso de conflito de viagens
+   Cadastro, listagem, ordenação, filtros, aviso de conflito e sugestões da planilha
    ========================================================= */
 
 const CONFIG = {
@@ -688,6 +688,35 @@ const enviarViagem = async (dados) => {
   }
 };
 
+// Preenche as sugestões dos campos com a aba Configuracoes da planilha.
+// Se não vier nada, ficam as sugestões que já estão no HTML.
+const preencherSugestoes = (idLista, valores) => {
+  if (!valores || !valores.length) {
+    return;
+  }
+
+  const opcoes = valores.map((valor) => {
+    const opcao = document.createElement("option");
+    opcao.value = valor;
+    return opcao;
+  });
+  campo(idLista).replaceChildren(...opcoes);
+};
+
+const carregarConfiguracoes = async () => {
+  try {
+    const resposta = await chamarScript("listarConfiguracoes");
+
+    if (resposta && resposta.ok) {
+      const config = resposta.resultado;
+      preencherSugestoes("lista-veiculos", config.veiculos);
+      preencherSugestoes("lista-pagamentos", config.pagamentos);
+    }
+  } catch (erro) {
+    // Sem internet ou sem a ação nova: continua com as sugestões do HTML.
+  }
+};
+
 const mostrarPainel = (usuario) => {
   nomeUsuario.textContent = usuario.nome || "usuário";
   emailUsuario.textContent = usuario.email || "";
@@ -696,6 +725,7 @@ const mostrarPainel = (usuario) => {
   telaPainel.hidden = false;
 
   carregarViagens();
+  carregarConfiguracoes();
 };
 
 const mostrarLogin = () => {

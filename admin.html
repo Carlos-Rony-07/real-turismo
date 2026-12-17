@@ -4,9 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#0B2A66" />
+    <meta name="theme-color" content="#0F294A" />
     <title>Painel | Real Turismo</title>
     <link rel="icon" href="img/image.png" type="image/png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="img/icone-apple.png" />
+    <meta name="apple-mobile-web-app-title" content="Painel RT" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,6 +25,9 @@
       </p>
     </header>
     <main class="painel">
+      <p id="aviso-offline" class="alerta-conflito" role="alert" hidden>
+        Sem internet. Nada pode ser carregado ou salvo até a conexão voltar.
+      </p>
       <section id="tela-login" class="cartao login">
         <h1>Área administrativa</h1>
         <p class="cartao-texto">
@@ -518,6 +524,14 @@
           <div id="lista-clientes-tela" class="lista-viagens"></div>
         </div>
       </section>
+      <button
+        type="button"
+        id="botao-instalar"
+        class="botao botao-contorno"
+        hidden
+      >
+        Instalar o painel no aparelho
+      </button>
       <a class="voltar" href="index.html">Voltar ao site</a>
     </main>
     <dialog id="modal-conflito" class="modal" aria-labelledby="titulo-conflito">
@@ -541,6 +555,7 @@
     <script src="js/acoes-viagem.js"></script>
     <script src="js/calendario.js"></script>
     <script src="js/clientes.js"></script>
+    <script src="js/pwa.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </body>
 </html>
